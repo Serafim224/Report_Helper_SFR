@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<PropertiesConfig>
-    <ProtocolModeOptions>1</ProtocolModeOptions> <!--0 - все проверки, 1 - только ошибки-->
-    <SelectDir>C:\Program Files\PFR_PO-PD\output</SelectDir>
-    <ProtocolDirOptions>1</ProtocolDirOptions> <!--0 - в папку, 1 - в директорию к проверяемому файлу, 2 - спрашивать при каждой загрузке-->
-    <ModeGroup>0</ModeGroup> <!--0 - как отдельные документы, 1 - как отдельные документы-->
-</PropertiesConfig>
