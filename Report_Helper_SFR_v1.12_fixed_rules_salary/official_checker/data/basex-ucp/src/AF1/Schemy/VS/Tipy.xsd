@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../TipyObschie.xsd"/>
+
+	<xs:annotation>
+		<xs:documentation xml:lang="ru">XML-подсхема для проверки документов - Типы данных</xs:documentation>
+	</xs:annotation>
+
+	<xs:simpleType name="ТипНомерВПачке">
+		<xs:restriction base="xs:positiveInteger">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="999"/>
+			<xs:totalDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+<!--	<xs:simpleType name="ТипИмяОрг">
+		<xs:restriction base="xs:normalizedString">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="100"/>
+		</xs:restriction>
+	</xs:simpleType>-->
+
+</xs:schema>

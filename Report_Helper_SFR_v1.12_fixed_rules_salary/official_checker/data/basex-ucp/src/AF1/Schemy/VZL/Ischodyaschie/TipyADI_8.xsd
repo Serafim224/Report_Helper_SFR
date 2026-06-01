@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../Tipy.xsd"/>
+	<xs:include schemaLocation="../../TipyObschie.xsd"/>
+	<xs:include schemaLocation="TipyISChODYaSchIE_DOKUMENTY.xsd"/>
+
+	<xs:complexType name="ТипОТКАЗ">
+		<xs:annotation>
+			<xs:documentation>Отказ в выдаче документа</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="ТипИсходящийДокумент">
+				<xs:sequence>
+					<xs:element name="ТипВходящегоДокумента" type="ТипВходящегоДокумента"/>
+					<xs:element name="ДатаВходящего" type="ТипДата"/>
+					<xs:element name="НомерПоЖурналу" type="Тип20Н">
+						<xs:annotation>
+							<xs:documentation>Номер по журналу регистрации</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="СтраховойНомер" type="ТипСтраховойНомер" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>СНИЛС</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ФИО" type="ТипФИО"/>
+					<xs:group ref="ГруппаДатаРождения">
+						<xs:annotation>
+							<xs:documentation>Дата рождения</xs:documentation>
+						</xs:annotation>
+					</xs:group>
+					<xs:element name="МестоРождения" type="ТипМестоРождения"/>
+					<xs:element name="ПричинаОтказа">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="60"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="ДополнительныеСведения" type="Тип100"/>
+					<xs:element name="ДатаФормирования" type="ТипДата"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

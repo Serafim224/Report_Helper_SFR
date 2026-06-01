@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../../Tipy.xsd"/>
+	<xs:include schemaLocation="../../../TipyVchodyaschieDokumentyObschie.xsd"/>
+
+	<xs:complexType name="ТипВХОДЯЩАЯ_ОПИСЬ_РЕЕСТРА">
+		<xs:complexContent>
+			<xs:extension base="ТипВХОДЯЩАЯ_ОПИСЬ">
+				<xs:sequence>
+					<xs:element name="СведенияОбУведомлении" minOccurs="0" maxOccurs="1" type="ТипСведенияОбУведомлении">
+					</xs:element>
+					<xs:element name="РеестрДСВ">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ПлатежноеПоручение">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="ДатаПоручения" type="ТипДата"/>
+											<xs:element name="НомерПоручения" type="Тип40Н"/>
+											<xs:element name="ДатаИсполненияПоручения" type="ТипДата"/>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="Год" type="xs:gYear"/>
+								<xs:element name="КоличествоСтрок">
+									<xs:simpleType>
+										<xs:restriction base="xs:integer">
+											<xs:minInclusive value="1"/>
+											<xs:totalDigits value="5"/>
+											<xs:maxInclusive value="32767"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="СуммаДСВРаботника" type="ТипДеньги" minOccurs="0"/>
+								<xs:element name="СуммаДСВРаботодателя" type="ТипДеньги" minOccurs="0"/>
+								<xs:element name="СуммаДСВОбщая" type="ТипДеньги"/>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="ТипРЕЕСТР_ДСВ_РАБОТОДАТЕЛЬ">
+		<xs:sequence>
+			<xs:element name="НомерВпачке" minOccurs="0" type="xs:integer">
+				<xs:annotation>
+					<xs:documentation>Номер в пачке. Используется только при значении атрибута «Стадия» = «До обработки»</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="СистемныйНомер" type="ТипСистемныйНомер" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Системный номер входящий. Используется только при значении атрибута «Стадия» = «После обработки»</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Состояние" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Состояние входящего документа.Используется только при значении атрибута «Стадия» = «После обработки». Отсутствуют при значении атрибута «Окружение» = «В составе Выписки»</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="ЭтапОбработки" type="Тип4Н">
+							<xs:annotation>
+								<xs:documentation>Этап обработки документа</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="НаличиеОшибок">
+							<xs:annotation>
+								<xs:documentation>Признак указывающий на наличие ошибок в документе</xs:documentation>
+							</xs:annotation>
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:maxLength value="20"/>
+									<xs:enumeration value="ПРАВИЛЬНЫЙ"/>
+									<xs:enumeration value="ОШИБОЧНЫЙ"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+						<xs:element name="ПереносМеждуУровнями" type="Тип4Н">
+							<xs:annotation>
+								<xs:documentation>Перенос между уровнями</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="ВсеОшибки" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Все ошибки. Используется только при значении атрибута «Стадия» = «После обработки». Отсутствуют при значении атрибута «Окружение» = «В составе Выписки»</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Количество" type="ТипКоличество">
+							<xs:annotation>
+								<xs:documentation>Количество ошибок</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Ошибка" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Сведения об ошибке</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="КодОшибки" type="Тип20Н">
+										<xs:annotation>
+											<xs:documentation>Код ошибки</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="Строка" type="ТипЧисло3">
+										<xs:annotation>
+											<xs:documentation>Номер строки</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="ТекстОшибки" type="Тип120Н">
+										<xs:annotation>
+											<xs:documentation>Текст ошибки</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="ЗаверениеДокумента" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Кем заверяется документ</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="10"/>
+						<xs:enumeration value="ПФР"/>
+						<xs:enumeration value="ВНЕШНИЙ"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ДокументОснование" type="ТипСистемныйНомер" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Системный номер входящий Документа-основания</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="СтраховойНомер" type="ТипСтраховойНомер"/>
+			<xs:element name="ФИО" type="ТипФИО"/>
+			<xs:element name="Работодатель" type="ТипОрганизация"/>
+			<xs:element name="СуммаДСВРаботника" type="ТипДеньги" minOccurs="0"/>
+			<xs:element name="СуммаДСВРаботодателя" type="ТипДеньги" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="Окружение" use="optional">
+			<xs:annotation>
+				<xs:documentation>Для файлов, представляемых страхователями, допускается только значение «В составе файла»</xs:documentation>
+			</xs:annotation>
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="Единичный запрос"/>
+					<xs:enumeration value="В составе файла"/>
+					<xs:enumeration value="В составе выписки"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="Стадия" use="optional">
+			<xs:annotation>
+				<xs:documentation>Для файлов, представляемых страхователями, допускается только значение «До обработки»</xs:documentation>
+			</xs:annotation>
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="До обработки"/>
+					<xs:enumeration value="После обработки"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+</xs:schema>

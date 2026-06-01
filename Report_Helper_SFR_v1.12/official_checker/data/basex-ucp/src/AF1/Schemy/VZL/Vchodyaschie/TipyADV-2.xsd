@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru"  xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../Tipy.xsd"/>
+	<xs:include schemaLocation="TipyVChODYaSchIE_DOKUMENTY.xsd"/>
+
+	<xs:complexType name="ТипЗАЯВЛЕНИЕ_ОБ_ОБМЕНЕ">
+		<xs:complexContent>
+			<xs:extension base="ТипВходящийДокумент">
+				<xs:sequence>
+					<xs:element name="СтраховойНомер" type="ТипСтраховойНомер">
+						<xs:annotation>
+							<xs:documentation>Страховой номер</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+					<xs:element name="ФИОизСтрахового" type="ТипФИО">
+						<xs:annotation>
+							<xs:documentation>ФИО из страхового свидетельства</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ИзменившиесяДанные" type="ТипАнкетаН" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Изменившиеся данные</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ПризнакОтменыОтчества" minOccurs="0" type="ТипПризнакОтмены">
+						<xs:annotation>
+							<xs:documentation>Признак отмены отчества</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ПризнакОтменыМестаРождения" minOccurs="0" type="ТипПризнакОтмены">
+						<xs:annotation>
+							<xs:documentation>Признак отмены места рождения</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+
+					<xs:element name="УдостоверяющийДокумент" type="ТипУдостоверяющийДокумент">
+						<xs:annotation>
+							<xs:documentation>Удостоверяющий документ</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ДатаЗаполнения" type="ТипДата">
+						<xs:annotation>
+							<xs:documentation>Дата заполнения</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

@@ -1,0 +1,1755 @@
+<!doctype html>
+
+
+
+<html lang="ru">
+
+
+
+<head>
+
+
+
+  <meta charset="utf-8" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+  <title>Report Helper — Проверка отчетности СФР</title>
+
+
+
+  <style>
+
+
+
+    :root{
+
+
+
+      --bg:#06101f;--bg2:#09172b;--panel:#0d1a2f;--panel2:#12233d;--panel3:#142842;
+
+
+
+      --text:#eef6ff;--muted:#8fa6c4;--line:#213653;--cyan:#19b7ff;--cyan2:#0e87d6;--accent-rgb:25,183,255;
+
+
+
+      --green:#22c55e;--red:#ff4d5b;--yellow:#ffd23f;--violet:#9b5cff;--orange:#ff9f1c;
+
+
+
+      --shadow:0 24px 70px rgba(0,0,0,.35);--radius:18px
+
+
+
+    }
+
+
+
+    *{box-sizing:border-box} html,body{height:100%}
+
+
+
+    body{margin:0;background:radial-gradient(circle at 15% -10%,#123a69 0,#071426 34%,#030812 100%);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+
+
+
+    body:before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(var(--accent-rgb),.08),transparent 32%,rgba(155,92,255,.07));pointer-events:none}
+
+
+
+    button,input,select,textarea{font:inherit} button{cursor:pointer}
+
+
+
+    .app{min-height:100vh;display:grid;grid-template-columns:286px 1fr;position:relative}
+
+
+
+    .sidebar{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(9,23,43,.96),rgba(4,10,19,.98));padding:22px 18px;display:flex;flex-direction:column;gap:24px;box-shadow:12px 0 38px rgba(0,0,0,.25);z-index:3}
+
+
+
+    .brand{display:flex;gap:14px;align-items:center;padding-bottom:8px}.logo{width:58px;height:58px;border:1px solid rgba(var(--accent-rgb),.55);border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(var(--accent-rgb),.20),rgba(2,8,18,.8));box-shadow:inset 0 0 25px rgba(var(--accent-rgb),.12);color:var(--cyan);font-weight:900;letter-spacing:-.08em;font-size:20px}.brand-title{font-size:18px;font-weight:900;line-height:1.15}.brand-sub{font-size:12px;color:var(--muted);margin-top:2px}.nav{display:grid;gap:10px}.nav button{border:0;background:transparent;color:#cddaf0;border-radius:12px;padding:13px 14px;text-align:left;font-weight:800;display:flex;align-items:center;gap:12px}.nav button:hover{background:rgba(var(--accent-rgb),.09);color:#fff}.nav button.active{background:linear-gradient(90deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.08));color:var(--cyan);box-shadow:inset 4px 0 0 var(--cyan)}.nav .ico{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.06);display:grid;place-items:center}.side-footer{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px}.collapse{display:none}
+
+    /* RH_EFS1_ACCORDION_V10_START */
+    .efs1-nav-group{display:grid;gap:8px}
+    .nav-toggle{width:100%;border:0;background:transparent;color:#cddaf0;border-radius:12px;padding:13px 14px;text-align:left;font-weight:900;display:flex;align-items:center;gap:12px}
+    .nav-toggle:hover{background:rgba(var(--accent-rgb),.09);color:#fff}
+    .nav-toggle.active{background:linear-gradient(90deg,rgba(var(--accent-rgb),.24),rgba(var(--accent-rgb),.08));color:var(--cyan);box-shadow:inset 4px 0 0 var(--cyan)}
+    .nav-label{flex:1}
+    .nav-arrow{margin-left:auto;font-size:13px;color:#8fa6c4;transition:transform .18s ease}
+    .nav-toggle[aria-expanded="true"] .nav-arrow{transform:rotate(180deg)}
+    .nav-submenu{display:grid;gap:6px;margin-left:38px;margin-top:-2px;padding-left:10px;border-left:1px solid rgba(var(--accent-rgb),.23)}
+    .nav-submenu.hidden{display:none!important}
+    .nav .nav-subitem{border:1px solid rgba(33,54,83,.85);background:rgba(255,255,255,.025);color:#aebfd6;border-radius:10px;padding:10px 12px;text-align:left;font-weight:800;display:block;width:100%}
+    .nav .nav-subitem:hover{background:rgba(var(--accent-rgb),.08);color:#fff;border-color:rgba(var(--accent-rgb),.42)}
+    .nav .nav-subitem.active{background:rgba(var(--accent-rgb),.16);color:var(--cyan);box-shadow:inset 3px 0 0 var(--cyan);border-color:rgba(var(--accent-rgb),.45)}
+    .hamb{display:none!important}
+    /* RH_EFS1_ACCORDION_V10_END */
+
+
+    .main{padding:24px 26px 48px;min-width:0}.topbar{display:flex;align-items:center;gap:18px;margin-bottom:24px}.hamb{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);color:#fff;font-size:22px}.title-wrap{flex:1}.title{font-size:28px;font-weight:950;letter-spacing:-.02em}.subtitle{color:var(--muted);margin-top:2px}.top-actions{display:flex;gap:10px;align-items:center}.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:48px;height:28px;border-radius:999px;cursor:pointer}.theme-toggle input{position:absolute;opacity:0;pointer-events:none}.theme-track{position:relative;width:46px;height:26px;border:1px solid rgba(var(--accent-rgb),.55);border-radius:999px;background:rgba(8,17,32,.78);box-shadow:inset 0 0 18px rgba(var(--accent-rgb),.10),0 0 14px rgba(var(--accent-rgb),.08);transition:.18s}.theme-thumb{position:absolute;width:20px;height:20px;left:3px;top:2px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--cyan2));box-shadow:0 4px 16px rgba(var(--accent-rgb),.45);transition:.18s}.theme-toggle input:checked+.theme-track .theme-thumb{transform:translateX(19px)}.theme-toggle:hover .theme-track{border-color:var(--cyan)}
+
+
+
+    .page{display:none}.page.active{display:block}.grid{display:grid;gap:16px}.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.cols-main{grid-template-columns:minmax(0,1fr) 350px}.panel{background:linear-gradient(180deg,rgba(18,35,61,.88),rgba(9,20,37,.92));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.panel.pad{padding:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}.panel-title{font-size:18px;font-weight:950}.panel-caption{color:var(--muted);font-size:12px;margin-top:3px}.panel-body{padding:18px 20px}.drop{border:2px dashed rgba(var(--accent-rgb),.45);border-radius:18px;background:rgba(4,13,25,.62);padding:28px;text-align:center;transition:.15s;display:block}.drop:hover,.drop.drag{border-color:var(--cyan);background:rgba(var(--accent-rgb),.11);transform:translateY(-1px)}.drop input{display:none}.drop strong{display:block;font-size:18px}.drop span{display:block;color:var(--muted);margin-top:6px}.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:12px;padding:11px 14px;font-weight:900;display:inline-flex;align-items:center;gap:8px}.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--cyan2));border-color:var(--cyan);color:white}.btn.danger{background:linear-gradient(135deg,#ff5a66,#b92336);border-color:#ff5a66}.btn.good{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#22c55e}.btn.violet{background:linear-gradient(135deg,#9b5cff,#6432cc);border-color:#9b5cff}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:hover:not(:disabled){filter:brightness(1.09)}.smallbtn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dfefff;border-radius:10px;padding:7px 10px;font-weight:800;font-size:12px}.muted{color:var(--muted)}.notice{border:1px solid rgba(255,210,63,.35);background:rgba(255,210,63,.10);border-radius:14px;padding:12px 14px;color:#ffec9d}.badnotice{display:none;margin-bottom:16px;border:1px solid rgba(255,77,91,.45);background:rgba(255,77,91,.11);border-radius:14px;padding:13px 15px;color:#ffd0d4}.stat{position:relative;padding:18px;background:linear-gradient(145deg,rgba(20,40,66,.9),rgba(8,17,32,.9));border:1px solid var(--line);border-radius:18px;min-height:112px;overflow:hidden}.stat:after{content:"";position:absolute;right:-34px;top:-34px;width:104px;height:104px;border-radius:50%;background:rgba(var(--accent-rgb),.10)}.stat .label{color:var(--muted);font-weight:800}.stat .value{font-size:32px;font-weight:950;margin-top:6px}.stat .trend{font-size:12px;color:var(--muted);margin-top:4px}.stat.red:after{background:rgba(255,77,91,.15)}.stat.yellow:after{background:rgba(255,210,63,.15)}.stat.green:after{background:rgba(34,197,94,.15)}.value.red,.pill.error{color:var(--red)}.value.yellow,.pill.warning{color:var(--yellow)}.value.green,.pill.ok{color:var(--green)}.value.info,.pill.info{color:var(--cyan)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar input,.toolbar select{border:1px solid var(--line);background:#081322;color:#fff;border-radius:12px;padding:10px 12px;min-height:42px}.toolbar input{flex:1;min-width:240px}.toolbar option{background:#071426;color:#fff}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:13px 14px;text-align:left;border-bottom:1px solid rgba(33,54,83,.78);vertical-align:top}th{font-size:12px;color:#9eb4d1;text-transform:uppercase;letter-spacing:.04em;background:rgba(255,255,255,.025)}td{color:#e7f0ff}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:900;border:1px solid currentColor;background:rgba(255,255,255,.05)}.pill.error{background:rgba(255,77,91,.10)}.pill.warning{background:rgba(255,210,63,.10)}.pill.info{background:rgba(125,211,252,.10)}.pill.ok{background:rgba(34,197,94,.10)}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.04);color:#c8d8ef;font-weight:800}.tab.active{border-color:var(--cyan);background:rgba(var(--accent-rgb),.15);color:var(--cyan)}.issue-list{display:grid;gap:10px}.issue{border-left:4px solid var(--cyan);background:rgba(125,211,252,.07);border-radius:13px;padding:13px}.issue.error{border-left-color:var(--red);background:rgba(255,77,91,.08)}.issue.warning{border-left-color:var(--yellow);background:rgba(255,210,63,.08)}.issue-title{font-weight:950;margin-left:8px}.meta-line{margin-top:7px;color:var(--muted);font-size:12px}.path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan);word-break:break-all}.empty{border:1px dashed var(--line);border-radius:14px;padding:20px;text-align:center;color:var(--muted)}.right-card{padding:18px;border-bottom:1px solid var(--line)}.right-card:last-child{border-bottom:0}.donut{width:150px;height:150px;border-radius:50%;margin:8px auto;background:conic-gradient(var(--green) 0deg,var(--green) var(--okdeg,0deg),var(--yellow) var(--okdeg,0deg),var(--yellow) var(--warndeg,0deg),var(--red) var(--warndeg,0deg),var(--red) var(--errdeg,0deg),#20344f var(--errdeg,0deg));display:grid;place-items:center}.donut-inner{width:94px;height:94px;border-radius:50%;background:#081322;display:grid;place-items:center;text-align:center}.donut-inner b{font-size:24px}.convert-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.035);display:grid;gap:10px}.op{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(33,54,83,.55);padding:8px 0}.op:last-child{border-bottom:0}.switchline{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--muted)}.switchline input{width:18px;height:18px}.rule-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--cyan)}.hidden{display:none!important}
+
+
+
+    body.theme-pink{--bg:#170916;--bg2:#241025;--panel:#2a1230;--panel2:#391743;--panel3:#481a52;--line:#5a2b64;--cyan:#ff5ccf;--cyan2:#d83aa5;--accent-rgb:255,92,207;--violet:#ff7adf;background:radial-gradient(circle at 15% -10%,#6a1b55 0,#210c24 34%,#100613 100%)}
+    body.theme-pink:before{background:linear-gradient(135deg,rgba(255,92,207,.10),transparent 32%,rgba(255,122,223,.08))}
+    body.theme-pink .sidebar{background:linear-gradient(180deg,rgba(36,16,37,.96),rgba(16,6,19,.98))}
+    body.theme-pink .panel{background:linear-gradient(180deg,rgba(57,23,67,.88),rgba(33,12,36,.92))}
+    body.theme-pink .stat{background:linear-gradient(145deg,rgba(72,26,82,.9),rgba(33,12,36,.9))}
+    body.theme-pink .toolbar input,body.theme-pink .toolbar select,body.theme-pink .donut-inner{background:#210c24}
+    body.theme-pink .btn.primary{background:linear-gradient(135deg,#ff74d4,#d83aa5);border-color:#ff74d4}
+    body.theme-pink .logo{color:#ffade5}
+    body.theme-pink .path{color:#ffb1e5}
+    body.theme-pink .rh-diff{color:#ff8bdd}
+
+
+
+
+    @media (max-width:1180px){.grid.cols-main{grid-template-columns:1fr}.searchbox{display:none}.grid.cols-4{grid-template-columns:repeat(2,1fr)}}
+
+
+
+    @media (max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.main{padding:18px}.topbar{align-items:flex-start}.grid.cols-4,.rule-counts{grid-template-columns:1fr}.title{font-size:24px}}
+
+
+
+
+    /* Reestr vs full summary reconciliation */
+    .rh-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .rh-paste-box{display:grid;gap:8px}
+    .rh-paste-box label{font-weight:900;color:#dceaff;letter-spacing:.01em}
+    .rh-paste-box textarea{width:100%;min-height:330px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:rgba(4,13,25,.72);color:#eaf6ff;padding:14px;outline:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02);font-family:Consolas,"Courier New",monospace;font-size:13px;line-height:1.45;white-space:pre}
+    .rh-paste-box textarea:focus{border-color:rgba(var(--accent-rgb),.75);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+    .rh-help{color:var(--muted);font-size:12px}
+    .rh-summary-line{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+    .rh-diff{font-weight:950;color:var(--cyan);white-space:nowrap;text-align:right}
+    .rh-diff.negative{color:#ffb4bd}
+    .rh-result-meta{color:#b9d2ef;margin:12px 0 0;font-size:13px}
+    @media(max-width:980px){.rh-compare-grid{grid-template-columns:1fr}.rh-paste-box textarea{min-height:240px}}
+
+
+  </style>
+</head>
+
+
+
+<body>
+
+
+
+  <div class="app">
+
+
+
+    <aside class="sidebar">
+
+
+
+      <div class="brand">
+
+
+
+        <div class="logo">)|(</div>
+
+
+
+        <div>
+
+
+
+          <div class="brand-title">Report Helper</div>
+
+
+
+          <div class="brand-sub">RH · проверка отчетов СФР</div>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+
+      <nav class="nav" aria-label="Основное меню">
+
+        <div class="nav-group efs1-nav-group" id="efs1NavGroup">
+          <button type="button" class="nav-toggle active" id="efs1NavToggle" aria-expanded="false" aria-controls="efs1NavSubmenu">
+            <span class="ico">Е1</span>
+            <span class="nav-label">ЕФС-1</span>
+            <span class="nav-arrow" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="nav-submenu hidden" id="efs1NavSubmenu">
+            <button type="button" class="nav-subitem active" data-page="check">Проверка отчетности</button>
+            <button type="button" class="nav-subitem" data-page="convert">Конвертер</button>
+            <button type="button" class="nav-subitem" data-page="salary">Перекидка оклада</button>
+            <button type="button" class="nav-subitem" data-page="reestr-svod">Сверка Реестра с Полным сводом</button>
+            <button type="button" class="nav-subitem" data-page="rules">Правила проверки</button>
+          </div>
+        </div>
+
+      </nav>
+
+
+
+      <div class="side-footer">
+
+
+
+        <div><b>Локальная программа</b></div>
+
+
+
+        <div>Файлы проверяются на вашем компьютере через встроенный сервер.</div>
+
+
+
+      </div>
+
+
+
+    </aside>
+
+
+    <main class="main">
+
+
+
+      <div class="topbar">
+<div class="title-wrap">
+
+
+
+          <div class="title" id="pageTitle">Проверка отчетности</div>
+
+
+
+          <div class="subtitle" id="pageSubtitle">Загрузка XML, проверка ошибок, протокол и Excel по сотрудникам</div>
+
+
+
+        </div>
+
+
+
+        <div class="top-actions">
+
+
+
+          <label class="theme-toggle" title="Розовая тема" aria-label="Переключить розовую тему">
+
+            <input id="themeToggle" type="checkbox" />
+
+            <span class="theme-track"><span class="theme-thumb"></span></span>
+
+          </label>
+
+          <input id="globalSearch" class="hidden" aria-hidden="true" tabindex="-1" />
+
+          <span id="systemStatus" class="hidden">Проверка сервера...</span>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+      <div id="fileWarning" class="badnotice">Сайт открыт как файл. Запустите <b>START.bat</b>, чтобы адрес начинался с <b>http://127.0.0.1</b>.</div>
+
+
+      <section id="page-check" class="page active">
+
+
+
+        <div class="grid cols-4" id="checkStats">
+
+
+
+          <div class="stat"><div class="label">Проверено отчетов</div><div id="statFiles" class="value">0</div><div class="trend">за текущую сессию</div></div>
+
+
+
+          <div class="stat red"><div class="label">Ошибок</div><div id="statErrors" class="value red">0</div><div class="trend">по всем загруженным файлам</div></div>
+
+
+
+          <div class="stat yellow"><div class="label">Предупреждений</div><div id="statWarnings" class="value yellow">0</div><div class="trend">не блокируют, но требуют внимания</div></div>
+
+
+
+          <div class="stat green"><div class="label">Успешных файлов</div><div id="statOk" class="value green">0</div><div class="trend">без ошибок</div></div>
+
+
+
+        </div>
+
+
+        <div style="height:16px"></div>
+
+
+
+        <div class="grid cols-main">
+
+
+
+          <div class="grid">
+
+
+
+            <section class="panel">
+
+
+
+              <div class="panel-head">
+
+
+
+                <div><div class="panel-title">Загрузка отчетов</div><div class="panel-caption">Выберите один или несколько XML-файлов ЕФС-1</div></div>
+
+
+
+              </div>
+
+
+
+              <div class="panel-body">
+
+
+
+                <label id="dropCheck" class="drop">
+
+
+
+                  <input id="fileInput" type="file" multiple accept=".xml,.XML,text/xml,application/xml" />
+
+
+
+                  <strong>Перетащите XML сюда или нажмите для выбора</strong>
+
+
+
+                  <span>Форматы: ЕФС-1 2024-01-01 и 2026-01-01</span>
+
+
+
+                </label>
+
+
+
+                <div class="btnrow">
+
+
+
+                  <button id="checkBtn" class="btn primary" disabled>▶ Запустить проверку</button>
+
+
+
+                  <button id="clearBtn" class="btn danger" disabled>Очистить</button>
+
+
+
+                  <button id="exportJsonBtn" class="btn" disabled>JSON</button>
+
+
+
+                  <button id="exportCsvBtn" class="btn" disabled>CSV</button>
+
+
+
+                  <button id="exportXlsxBtn" class="btn violet" disabled>Excel по сотрудникам</button>
+
+
+
+                </div>
+
+
+
+                <div id="fileList" class="meta-line">XML-файлы не выбраны</div>
+
+
+
+              </div>
+
+
+
+            </section>
+
+
+            <section id="resultsPanel" class="panel hidden">
+
+
+
+              <div class="panel-head">
+
+
+
+                <div><div class="panel-title">Загруженные отчеты</div><div class="panel-caption">Нажмите на файл, чтобы открыть подробный протокол</div></div>
+
+
+
+                <div class="toolbar"><select id="fileStatusFilter"><option value="all">Все статусы</option><option value="ok">Успешно</option><option value="warning">Предупреждения</option><option value="error">Ошибка</option></select></div>
+
+
+
+              </div>
+
+
+
+              <div class="table-wrap"><table><thead><tr><th>Имя файла</th><th>Формат</th><th>Статус</th><th>Результат</th><th>ЗЛ</th></tr></thead><tbody id="filesTable"></tbody></table></div>
+
+
+
+            </section>
+
+
+            <section id="detailsPanel" class="panel hidden">
+
+
+
+              <div class="panel-head">
+
+
+
+                <div><div class="panel-title" id="detailsTitle">Подробный протокол</div><div class="panel-caption" id="detailsCaption"></div></div>
+
+
+
+                <div class="tabs" id="fileTabs"></div>
+
+
+
+              </div>
+
+
+
+              <div class="panel-body">
+
+
+
+                <div class="toolbar">
+
+
+
+                  <input id="issueSearch" placeholder="Поиск по ФИО, СНИЛС, коду, правилу, тексту..." />
+
+
+
+                  <select id="severityFilter"><option value="all">Все замечания</option><option value="error">Только ошибки</option><option value="warning">Только предупреждения</option><option value="info">Только инфо</option></select>
+
+
+
+                </div>
+
+
+
+                <div style="height:14px"></div>
+
+
+
+                <div id="fixList" class="issue-list"></div>
+
+
+
+                <div style="height:16px"></div>
+
+
+
+                <div id="issuesTable" class="table-wrap"></div>
+
+
+
+              </div>
+
+
+
+            </section>
+
+
+
+          </div>
+
+
+          <aside class="panel" id="rightSummary">
+
+
+
+            <div class="right-card">
+
+
+
+              <div class="panel-title">Сводка системы</div>
+
+
+
+              <div class="donut" id="donut"><div class="donut-inner"><div><b id="donutTotal">0</b><br><span class="muted">файлов</span></div></div></div>
+
+
+
+              <div id="donutLegend" class="meta-line">Нет проверенных файлов</div>
+
+
+
+            </div>
+
+
+
+            <div class="right-card">
+
+
+
+              <div class="panel-title">Система и проверки</div>
+
+
+
+              <div class="op"><span>Правил проверки</span><b id="rulesTotalSide">—</b></div>
+
+
+
+              <div class="op"><span>Официальный модуль 2024</span><b id="officialSide">—</b></div>
+
+
+
+              <div class="op"><span>Версия RH</span><b>1.12</b></div>
+
+
+
+            </div>
+
+
+
+            <div class="right-card">
+
+
+
+              <div class="panel-title">Недавняя активность</div>
+
+
+
+              <div id="activity" class="meta-line">Пока действий нет.</div>
+
+
+
+            </div>
+
+
+
+          </aside>
+
+
+
+        </div>
+
+
+
+      </section>
+
+
+      <section id="page-convert" class="page">
+
+
+
+        <div class="grid cols-main">
+
+
+
+          <section class="panel">
+
+
+
+            <div class="panel-head">
+
+
+
+              <div><div class="panel-title">Конвертер ЕФС-1</div><div class="panel-caption">Конвертация структуры XML из нового формата в старый без изменения наполнения отчета</div></div>
+
+
+
+            </div>
+
+
+
+            <div class="panel-body">
+
+
+
+              <label id="dropConvert" class="drop">
+
+
+
+                <input id="convertInput" type="file" multiple accept=".xml,.XML,text/xml,application/xml" />
+
+
+
+                <strong>Перетащите XML для конвертации</strong>
+
+
+
+                <span>Основной сценарий: 2026-01-01 → 2024-01-01 для подраздела 1.3 СЗПГос</span>
+
+
+
+              </label>
+
+
+
+              <div class="toolbar" style="margin-top:14px">
+
+
+
+                <span class="pill info">Целевой формат: 2024-01-01</span><input id="convertTarget" type="hidden" value="2024" />
+
+
+
+              </div>
+
+
+
+              <label class="switchline"><input id="convertValidate" type="checkbox" checked /> Сразу проверить получившийся XML после конвертации</label>
+
+
+
+              <div class="btnrow">
+
+
+
+                <button id="convertBtn" class="btn primary" disabled>⇄ Конвертировать</button>
+
+
+
+                <button id="clearConvertBtn" class="btn danger" disabled>Очистить</button>
+
+
+
+              </div>
+
+
+
+              <div id="convertFileList" class="meta-line">XML-файлы не выбраны</div>
+
+
+
+              <div style="height:14px"></div>
+
+
+
+              <div class="notice"><b>Важно:</b> конвертер не исправляет отчетные данные. Он меняет только структурные namespace/schema-ссылки, чтобы не подменять ФИО, СНИЛС, суммы, периоды, ОКВЭД и другие значения.</div>
+
+
+
+            </div>
+
+
+
+          </section>
+
+
+
+          <aside class="panel pad">
+
+
+
+            <div class="panel-title">Как использовать</div>
+
+
+
+            <p class="muted">1. Загрузите XML нового формата. 2. Нажмите «Конвертировать». 3. Скачайте получившийся файл. 4. Проверьте результат через раздел «Проверка отчетности» или встроенную автопроверку.</p>
+
+
+
+            <p class="muted">Если отчет был подписан, после конвертации его нужно подписать заново.</p>
+
+
+
+          </aside>
+
+
+
+        </div>
+
+
+
+        <div style="height:16px"></div>
+
+
+
+        <section id="convertResultsPanel" class="panel hidden">
+
+
+
+          <div class="panel-head"><div><div class="panel-title">Результаты конвертации</div><div class="panel-caption">Скачивание доступно отдельно для каждого файла</div></div></div>
+
+
+
+          <div class="panel-body"><div id="convertResults" class="grid"></div></div>
+
+
+
+        </section>
+
+
+
+      </section>
+
+
+      <section id="page-salary" class="page">
+
+
+
+        <div class="grid cols-main">
+
+
+
+          <section class="panel">
+
+
+
+            <div class="panel-head">
+
+
+
+              <div>
+
+
+
+                <div class="panel-title">Перекидка оклада / расчет РазмерФЧ</div>
+
+
+
+                <div class="panel-caption">ЕФС-1 1.3: пересчет фиксированной части по коду выплаты ОВ-04 / ОВ-4</div>
+
+
+
+              </div>
+
+
+
+            </div>
+
+
+
+            <div class="panel-body">
+
+
+
+              <label id="dropSalary" class="drop">
+
+
+
+                <input id="salaryInput" type="file" accept=".xml,.XML,text/xml,application/xml" multiple />
+
+
+
+                <strong>Перетащите XML для расчета</strong>
+
+
+
+                <span>Исходный файл не меняется. Программа сформирует отдельную XML-копию.</span>
+
+
+
+              </label>
+
+
+              <div class="notice" style="margin-top:14px">
+
+
+
+                <b>Формула:</b> РазмерФЧ = Сумма ОВ-04 × РабВремяНорма / (ШтатЕд × РабВремяФакт). Значение округляется до 2 знаков.
+
+
+
+              </div>
+
+
+              <label class="switchline" style="margin-top:12px;display:flex;gap:10px;align-items:center;color:var(--muted)">
+
+
+
+                <input id="salaryValidate" type="checkbox" checked />
+
+
+
+                После перекидки сразу проверить получившийся XML
+
+
+
+              </label>
+
+
+              <div class="btnrow">
+
+
+
+                <button id="salaryBtn" class="btn primary" disabled>₽ Рассчитать перекидку</button>
+
+
+
+                <button id="clearSalaryBtn" class="btn danger" disabled>Очистить</button>
+
+
+
+              </div>
+
+
+
+              <div id="salaryFileList" class="meta-line">XML-файлы не выбраны</div>
+
+
+
+            </div>
+
+
+
+          </section>
+
+
+          <aside class="panel pad">
+
+
+
+            <div class="panel-title">Что делает вкладка</div>
+
+
+
+            <p class="muted">Ищет в подразделе 1.3 блоки с кодом выплаты <b>ОВ-04 / ОВ-4</b>, пересчитывает <b>РазмерФЧ</b> и формирует новую XML-копию.</p>
+
+
+
+            <p class="muted">Если ШтатЕд, РабВремяНорма или РабВремяФакт не заполнены или равны 0, строка не меняется и попадает в протокол.</p>
+
+
+
+            <div class="notice"><b>Важно:</b> после скачивания обязательно прогоните получившийся XML через «Проверка отчетности».</div>
+
+
+
+          </aside>
+
+
+
+        </div>
+
+
+        <div style="height:16px"></div>
+
+
+
+        <section id="salaryResultsPanel" class="panel hidden">
+
+
+
+          <div class="panel-head">
+
+
+
+            <div>
+
+
+
+              <div class="panel-title">Результаты перекидки</div>
+
+
+
+              <div class="panel-caption">XML-копия и CSV-протокол расчета по каждому файлу</div>
+
+
+
+            </div>
+
+
+
+            <div class="toolbar"><input id="salarySearch" placeholder="Поиск по файлу, сотруднику, СНИЛС..." /></div>
+
+
+
+          </div>
+
+
+
+          <div class="panel-body"><div id="salaryResults" class="grid"></div></div>
+
+
+
+        </section>
+
+
+
+      </section>
+
+
+
+      <section id="page-reestr-svod" class="page">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Сверка Реестра с Полным сводом</div>
+              <div class="panel-caption">Формула: сумма по полному своду по физ лицу − сумма по реестру по физ лицу</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="notice" style="margin-bottom:16px">Вставьте данные из Excel в два поля ниже через <b>Ctrl+V</b>. Полный свод обычно содержит 2 колонки: ФИО и сумма. Реестр обычно содержит 3 колонки: ФИО, СНИЛС и сумма.</div>
+            <div class="rh-compare-grid">
+              <div class="rh-paste-box">
+                <label for="svodInput">Полный свод</label>
+                <textarea id="svodInput" spellcheck="false" placeholder="Вставьте сюда полный свод: ФИО и сумма"></textarea>
+                <div class="rh-help">Пустая сумма считается как 0,00. Повторяющиеся ФИО суммируются.</div>
+              </div>
+              <div class="rh-paste-box">
+                <label for="reestrInput">Реестр</label>
+                <textarea id="reestrInput" spellcheck="false" placeholder="Вставьте сюда реестр: ФИО, СНИЛС и сумма"></textarea>
+                <div class="rh-help">СНИЛС автоматически игнорируется. Для расчета берётся последняя денежная ячейка строки.</div>
+              </div>
+            </div>
+            <div class="btnrow">
+              <button id="compareReestrBtn" class="btn primary">▶ Выполнить сверку</button>
+              <button id="clearReestrBtn" class="btn danger">Очистить</button>
+              <button id="exportReestrXlsBtn" class="btn violet" disabled>Excel</button>
+            </div>
+            <div id="reestrSvodMeta" class="rh-result-meta">Результат появится после сверки.</div>
+            <section id="reestrSvodResultsPanel" class="panel hidden" style="margin-top:16px;box-shadow:none">
+              <div class="panel-head">
+                <div>
+                  <div class="panel-title">Расхождения</div>
+                  <div class="panel-caption">Показываются только строки, где разница не равна 0,00</div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Физ лицо</th><th>Полный свод</th><th>Реестр</th><th>Сумма расхождения</th></tr></thead>
+                  <tbody id="reestrSvodTbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section id="page-rules" class="page">
+
+
+
+        <div class="grid cols-4">
+
+
+
+          <div class="stat"><div class="label">Всего пунктов</div><div id="rulesTotal" class="value">0</div><div class="trend">официальные + адаптированные</div></div>
+
+
+
+          <div class="stat green"><div class="label">Официальных</div><div id="rulesOfficial" class="value green">0</div><div class="trend">XSD/XQuery ПО ПД</div></div>
+
+
+
+          <div class="stat"><div class="label">Адаптированных</div><div id="rulesCustom" class="value info">0</div><div class="trend">Python-валидатор 2026/fallback</div></div>
+
+
+
+          <div class="stat yellow"><div class="label">Разделов</div><div id="rulesSections" class="value yellow">0</div><div class="trend">группы проверок</div></div>
+
+
+
+        </div>
+
+
+
+        <div style="height:16px"></div>
+
+
+
+        <section class="panel">
+
+
+
+          <div class="panel-head">
+
+
+
+            <div><div class="panel-title">Правила проверки</div><div class="panel-caption">Все пункты, по которым программа проверяет отчет</div></div>
+
+
+
+          </div>
+
+
+
+          <div class="panel-body">
+
+
+
+            <div class="toolbar">
+
+
+
+              <input id="rulesSearch" placeholder="Поиск по коду, разделу, описанию, источнику..." />
+
+
+
+              <select id="rulesMode"><option value="all">Все режимы</option></select>
+
+
+
+              <select id="rulesSection"><option value="all">Все разделы</option></select>
+
+
+
+            </div>
+
+
+
+            <div style="height:14px"></div>
+
+
+
+            <div id="rulesTable" class="table-wrap"><div class="empty">Правила загружаются...</div></div>
+
+
+
+          </div>
+
+
+
+        </section>
+
+
+
+      </section>
+
+
+
+    </main>
+
+
+
+  </div>
+
+
+<script>
+
+
+
+const state={files:[],results:[],active:0,activity:[],convertFiles:[],convertResults:[],rules:[],system:null};
+
+
+
+window.state=state;
+
+
+
+const $=id=>document.getElementById(id);
+
+
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+
+
+
+function safeName(s){return String(s||'file').replace(/[\\/:*?"<>|]+/g,'_').slice(0,140);}
+
+
+
+function sevText(s){return s==='error'?'Ошибка':s==='warning'?'Предупреждение':s==='ok'?'Успешно':'Инфо';}
+
+
+
+function sevClass(s){return s==='error'?'error':s==='warning'?'warning':s==='ok'?'ok':'info';}
+
+
+
+function downloadText(name,text,type='text/plain;charset=utf-8'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+
+
+
+function downloadBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+
+
+
+function addActivity(text,kind='info'){state.activity.unshift({text,kind,time:new Date().toLocaleTimeString().slice(0,5)});state.activity=state.activity.slice(0,6);$('activity').innerHTML=state.activity.map(a=>`<div style="margin:8px 0"><span class="pill ${sevClass(a.kind)}">${esc(a.kind==='ok'?'OK':a.kind==='error'?'ERR':'INFO')}</span> ${esc(a.text)} <span class="muted">${a.time}</span></div>`).join('');}
+
+
+
+function currentResult(){return state.results[state.active]||null;}
+
+
+
+function resultStatus(r){const s=r?.summary||{};if((s.errors||0)>0)return 'error';if((s.warnings||0)>0)return 'warning';return 'ok';}
+
+
+
+function human(i){return i?.human_message||i?.message||'Нарушено правило';}
+
+
+
+function objPerson(obj){if(!obj)return'';const p=String(obj).split(',').map(x=>x.trim()).filter(Boolean);return p.length>1?p[p.length-1]:p[0]||'';}
+
+
+function updateEfs1NavState(page){
+  const group=$('efs1NavGroup');
+  const toggle=$('efs1NavToggle');
+  if(!group||!toggle)return;
+  const hasActive=Boolean(group.querySelector(`button[data-page="${page}"]`));
+  toggle.classList.toggle('active',hasActive);
+}
+
+function initEfs1Accordion(){
+  const toggle=$('efs1NavToggle');
+  const menu=$('efs1NavSubmenu');
+  if(!toggle||!menu||toggle.dataset.ready==='1')return;
+  toggle.dataset.ready='1';
+  toggle.addEventListener('click',()=>{
+    const isOpen=toggle.getAttribute('aria-expanded')==='true';
+    toggle.setAttribute('aria-expanded',String(!isOpen));
+    menu.classList.toggle('hidden',isOpen);
+  });
+}
+
+function setPage(page){
+  const target=$('page-'+page)||$('page-check');
+  const safePage=target.id.replace('page-','');
+  document.querySelectorAll('.nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===safePage));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  target.classList.add('active');
+  const titles={
+    check:['Проверка отчетности','Загрузка XML, проверка ошибок, протокол и Excel по сотрудникам'],
+    convert:['Конвертер','Перевод структуры XML в старый формат 2024 без перехода в 2022'],
+    salary:['Перекидка оклада','ЕФС-1 1.3: расчет РазмерФЧ по формуле ОВ-04'],
+    'reestr-svod':['Сверка Реестра с Полным сводом','Сравнение сумм по физ лицам и выгрузка расхождений в Excel'],
+    rules:['Правила проверки','Все пункты и источники проверок отчета']
+  };
+  const t=titles[safePage]||titles.check;
+  $('pageTitle').textContent=t[0];
+  $('pageSubtitle').textContent=t[1];
+  if($('globalSearch')) $('globalSearch').value='';
+  updateEfs1NavState(safePage);
+  if(safePage==='rules')loadRules();
+  if(safePage==='salary'&&typeof renderSalaryResults==='function')renderSalaryResults();
+}
+
+
+document.querySelectorAll('.nav button[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+
+
+
+if($('hamb')) $('hamb').addEventListener('click',()=>document.querySelector('.sidebar').scrollIntoView({behavior:'smooth'}));
+
+
+
+const THEME_KEY='rh-theme-pink';
+function applyPinkTheme(enabled){document.body.classList.toggle('theme-pink',!!enabled);const t=$('themeToggle');if(t)t.checked=!!enabled;}
+applyPinkTheme(localStorage.getItem(THEME_KEY)==='1');
+if($('themeToggle'))$('themeToggle').addEventListener('change',e=>{const enabled=e.target.checked;localStorage.setItem(THEME_KEY,enabled?'1':'0');applyPinkTheme(enabled);});
+
+
+
+if(location.protocol==='file:')$('fileWarning').style.display='block';
+
+
+async function loadSystem(){try{const res=await fetch('/api/system?_='+Date.now(),{cache:'no-store'});const data=await res.json();state.system=data;$('systemStatus').textContent=data.officialChecker?'Сервис работает':'Сервис работает без Java/ПО ПД';$('rulesTotalSide').textContent=data.rules?.total??'—';$('officialSide').textContent=data.officialChecker?'Доступен':'Не найден';}catch(e){$('systemStatus').textContent='Сервер недоступен';}}
+
+
+function setupDrop(dropId,inputId,onFiles){const drop=$(dropId),input=$(inputId);input.addEventListener('change',e=>onFiles(e.target.files));drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag');});drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');onFiles(e.dataTransfer.files);});}
+
+
+
+setupDrop('dropCheck','fileInput',setCheckFiles);setupDrop('dropConvert','convertInput',setConvertFiles);
+
+
+
+function xmlFiles(files){return Array.from(files||[]).filter(f=>/\.xml$/i.test(f.name));}
+
+
+
+function setCheckFiles(files){state.files=xmlFiles(files);$('fileList').textContent=state.files.length?`Выбрано: ${state.files.map(f=>f.name).join('; ')}`:'XML-файлы не выбраны';$('checkBtn').disabled=state.files.length===0||location.protocol==='file:';$('clearBtn').disabled=state.files.length===0&&state.results.length===0;}
+
+
+
+function setConvertFiles(files){state.convertFiles=xmlFiles(files);$('convertFileList').textContent=state.convertFiles.length?`Выбрано: ${state.convertFiles.map(f=>f.name).join('; ')}`:'XML-файлы не выбраны';$('convertBtn').disabled=state.convertFiles.length===0||location.protocol==='file:';$('clearConvertBtn').disabled=state.convertFiles.length===0&&state.convertResults.length===0;}
+
+
+async function validateFile(file){const content=await file.text();const res=await fetch('/api/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,content})});let payload=null;try{payload=await res.json();}catch(e){}if(!res.ok)throw new Error((payload&&payload.error)||`HTTP ${res.status}`);return payload;}
+
+
+
+$('checkBtn').addEventListener('click',async()=>{if(location.protocol==='file:'){alert('Запустите сайт через START.bat, а не открывайте index.html напрямую.');return;}$('checkBtn').disabled=true;$('checkBtn').textContent='Проверяю...';state.results=[];state.active=0;renderCheck();try{for(const file of state.files){const r=await validateFile(file);state.results.push(r);state.active=state.results.length-1;addActivity(`${file.name}: ${resultStatus(r)==='ok'?'без ошибок':'есть замечания'}`,resultStatus(r));renderCheck();}}catch(err){addActivity('Ошибка проверки: '+err.message,'error');alert('Ошибка проверки: '+err.message);}finally{$('checkBtn').disabled=state.files.length===0;$('checkBtn').textContent='▶ Запустить проверку';$('clearBtn').disabled=false;setExportButtons();renderCheck();}});
+
+
+
+$('clearBtn').addEventListener('click',()=>{state.files=[];state.results=[];state.active=0;$('fileInput').value='';setCheckFiles([]);setExportButtons();renderCheck();});
+
+
+
+$('fileStatusFilter').addEventListener('change',renderFilesTable);$('issueSearch').addEventListener('input',renderIssues);$('severityFilter').addEventListener('change',renderIssues);
+
+
+
+function setExportButtons(){const disabled=state.results.length===0;$('exportJsonBtn').disabled=disabled;$('exportCsvBtn').disabled=disabled;$('exportXlsxBtn').disabled=disabled;}
+
+
+
+$('exportJsonBtn').addEventListener('click',()=>downloadText('RH_protocol.json',JSON.stringify(state.results,null,2),'application/json;charset=utf-8'));
+
+
+
+$('exportCsvBtn').addEventListener('click',()=>{const rows=[['Файл','Уровень','Код','Понятный текст','Раздел','Правило','Техническое сообщение','Объект','Путь','Значение','Ожидается','Источник']];for(const r of state.results){const file=r.metadata?.fileName||'';for(const i of r.issues||[])rows.push([file,sevText(i.severity),i.code,human(i),i.section,i.rule,i.message,i.obj,i.path,i.value,i.expected,i.source]);}const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');downloadText('RH_protocol.csv','\ufeff'+csv,'text/csv;charset=utf-8');});
+
+
+
+$('exportXlsxBtn').addEventListener('click',()=>exportExcel(null));
+
+
+
+async function exportExcel(issueIndex){const r=currentResult();if(!r)return;const file=safeName(r.metadata?.fileName||'RH_protocol');const isIssue=Number.isInteger(issueIndex);const name=isIssue?`${file}_podrobno_${safeName(r.issues?.[issueIndex]?.code||'rule')}.xlsx`:`${file}_errors_by_employee.xlsx`;const res=await fetch('/api/export-xlsx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({result:r,issueIndex:isIssue?issueIndex:null,downloadName:name})});if(!res.ok){alert('Не удалось сформировать Excel: '+res.status);return;}downloadBlob(name,await res.blob());}
+
+
+
+window.exportIssue=idx=>exportExcel(idx);
+
+
+function renderCheck(){const total=state.results.length;const errors=state.results.reduce((a,r)=>a+(r.summary?.errors||0),0);const warnings=state.results.reduce((a,r)=>a+(r.summary?.warnings||0),0);const ok=state.results.filter(r=>(r.summary?.errors||0)===0).length;$('statFiles').textContent=total;$('statErrors').textContent=errors;$('statWarnings').textContent=warnings;$('statOk').textContent=ok;$('donutTotal').textContent=total;const okdeg=total?Math.round(ok/total*360):0;const warnFiles=state.results.filter(r=>resultStatus(r)==='warning').length;const errFiles=state.results.filter(r=>resultStatus(r)==='error').length;const warndeg=okdeg+(total?Math.round(warnFiles/total*360):0);const errdeg=warndeg+(total?Math.round(errFiles/total*360):0);$('donut').style.setProperty('--okdeg',okdeg+'deg');$('donut').style.setProperty('--warndeg',warndeg+'deg');$('donut').style.setProperty('--errdeg',errdeg+'deg');$('donutLegend').innerHTML=total?`<span class="pill ok">${ok}</span> успешно · <span class="pill warning">${warnFiles}</span> с предупреждениями · <span class="pill error">${errFiles}</span> с ошибками`:'Нет проверенных файлов';$('resultsPanel').classList.toggle('hidden',!total);$('detailsPanel').classList.toggle('hidden',!total);renderFilesTable();renderTabs();renderDetails();}
+
+
+
+function renderFilesTable(){const filter=$('fileStatusFilter').value;const rows=state.results.map((r,idx)=>({r,idx,st:resultStatus(r)})).filter(x=>filter==='all'||x.st===filter);$('filesTable').innerHTML=rows.length?rows.map(({r,idx,st})=>`<tr onclick="selectResult(${idx})" style="cursor:pointer"><td><b>${esc(r.metadata?.fileName||'Файл '+(idx+1))}</b></td><td>${esc(r.metadata?.formatName||r.metadata?.format||'-')}<br><span class="muted">${esc(r.metadata?.checkerMode||'')}</span></td><td><span class="pill ${sevClass(st)}">${sevText(st)}</span></td><td><span class="pill error">${r.summary?.errors||0}</span> ошибок<br><span class="pill warning">${r.summary?.warnings||0}</span> предупреждений</td><td>${r.metadata?.insuredPersons??0}</td></tr>`).join(''):`<tr><td colspan="5"><div class="empty">По выбранному фильтру файлов нет</div></td></tr>`;}
+
+
+
+function renderTabs(){const tabs=$('fileTabs');tabs.innerHTML=state.results.map((r,idx)=>`<button class="tab ${idx===state.active?'active':''}" onclick="selectResult(${idx})">${esc(r.metadata?.fileName||'Файл '+(idx+1))}</button>`).join('');}
+
+
+
+function renderDetails(){const r=currentResult();if(!r)return;const s=r.summary||{},m=r.metadata||{};$('detailsTitle').textContent=m.fileName||'Подробный протокол';$('detailsCaption').innerHTML=`Вердикт: <b class="${s.errors?'value red':'value green'}">${esc(s.verdict||'-')}</b> · Разделы: <b>${esc((m.sections||[]).join(', ')||'не найдены')}</b> · Мероприятий: ${m.events||0} · Стажевых периодов: ${m.stazhPeriods||0} · УЗиЗП: ${m.szpgosBlocks||0}`;renderFixList();renderIssues();}
+
+
+
+function filteredIssues(){const r=currentResult();if(!r)return[];const q=$('issueSearch').value.trim().toLowerCase();const sev=$('severityFilter').value;let items=(r.issues||[]).map((i,idx)=>({i,idx}));if(sev!=='all')items=items.filter(x=>x.i.severity===sev);if(q)items=items.filter(x=>JSON.stringify(x.i).toLowerCase().includes(q)||human(x.i).toLowerCase().includes(q));return items;}
+
+
+
+function renderFixList(){const box=$('fixList');const r=currentResult();if(!r){box.innerHTML='';return;}const items=(r.issues||[]).map((i,idx)=>({i,idx})).filter(x=>x.i.severity==='error'||x.i.severity==='warning').slice(0,8);if(!items.length){box.innerHTML='<div class="empty">Ошибок и предупреждений нет. Отчет принят по реализованным правилам проверки.</div>';return;}box.innerHTML=items.map(({i,idx})=>`<div class="issue ${sevClass(i.severity)}"><span class="pill ${sevClass(i.severity)}">${sevText(i.severity)}</span><span class="issue-title">${esc(human(i))}</span><div class="meta-line">Код: <span class="code">${esc(i.code)}</span> · Раздел: ${esc(i.section)} · Правило: ${esc(i.rule)} · Мест: ${esc(i.occurrences||(i.details?i.details.length:1))}</div><button class="smallbtn" onclick="exportIssue(${idx})">Подробно в Excel</button></div>`).join('');}
+
+
+
+function renderIssues(){const items=filteredIssues();const box=$('issuesTable');if(!items.length){box.innerHTML='<div class="empty">По выбранному фильтру замечаний нет.</div>';return;}box.innerHTML=`<table><thead><tr><th>Уровень</th><th>Код</th><th>Что исправить</th><th>Где искать</th></tr></thead><tbody>${items.map(({i,idx})=>`<tr><td><span class="pill ${sevClass(i.severity)}">${sevText(i.severity)}</span><br><button class="smallbtn" onclick="exportIssue(${idx})">Excel</button></td><td><span class="code">${esc(i.code)}</span><br><span class="muted">Мест: ${esc(i.occurrences||(i.details?i.details.length:1))}</span></td><td><b>${esc(human(i))}</b><br><span class="muted">${esc(i.message||'')}</span>${i.value?`<br><span class="muted">Значение: ${esc(i.value)}</span>`:''}${i.expected?`<br><span class="muted">Ожидается: ${esc(i.expected)}</span>`:''}</td><td><b>${esc(i.section)}</b><br>${esc(i.rule||'')}${i.obj?`<br><span class="muted">Объект: ${esc(i.obj)}</span>`:''}${i.path?`<br><span class="path">${esc(i.path)}</span>`:''}${i.source?`<br><span class="muted">${esc(i.source)}</span>`:''}</td></tr>`).join('')}</tbody></table>`;}
+
+
+$('convertBtn').addEventListener('click',async()=>{if(location.protocol==='file:'){alert('Запустите сайт через START.bat.');return;}$('convertBtn').disabled=true;$('convertBtn').textContent='Конвертирую...';state.convertResults=[];renderConvertResults();try{for(const file of state.convertFiles){const content=await file.text();const res=await fetch('/api/convert',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,content,target:$('convertTarget').value,validate:$('convertValidate').checked})});const data=await res.json();if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);state.convertResults.push(data);addActivity(`${file.name}: сконвертирован`,data.validation?.summary?.errors?'warning':'ok');renderConvertResults();}}catch(err){addActivity('Ошибка конвертации: '+err.message,'error');alert('Ошибка конвертации: '+err.message);}finally{$('convertBtn').disabled=state.convertFiles.length===0;$('convertBtn').textContent='⇄ Конвертировать';$('clearConvertBtn').disabled=false;}});
+
+
+
+$('clearConvertBtn').addEventListener('click',()=>{state.convertFiles=[];state.convertResults=[];$('convertInput').value='';setConvertFiles([]);renderConvertResults();});
+
+
+
+function renderConvertResults(){const panel=$('convertResultsPanel'),box=$('convertResults');panel.classList.toggle('hidden',state.convertResults.length===0);box.innerHTML=state.convertResults.map((r,idx)=>{const v=r.validation?.summary;const status=v?`<span class="pill ${v.errors?'error':v.warnings?'warning':'ok'}">Проверка: ${v.errors||0} ошибок, ${v.warnings||0} предупреждений</span>`:'';return `<div class="convert-card"><div><b>${esc(r.filename)}</b> → <b>${esc(r.downloadName)}</b></div><div>${status} <span class="pill info">Замен: ${r.summary?.changedOccurrences||0}</span></div><div>${(r.operations||[]).map(op=>`<div class="op"><span>${esc(op.label)}</span><b>${esc(op.count)}</b></div>`).join('')||'<span class="muted">Структурных замен не выполнено</span>'}</div><div class="muted">${(r.warnings||[]).map(esc).join('<br>')}</div><div class="btnrow"><button class="btn good" onclick="downloadConverted(${idx})">Скачать XML</button><button class="btn" onclick="downloadConvertProtocol(${idx})">Скачать протокол</button></div></div>`;}).join('');}
+
+
+
+window.selectResult=idx=>{state.active=idx;renderCheck();};
+
+
+
+window.downloadText=downloadText;
+
+
+
+window.downloadConverted=idx=>{const r=state.convertResults[idx];if(r)downloadText(r.downloadName||'converted.xml',r.converted||'','application/xml;charset=utf-8');};
+
+
+
+window.downloadConvertProtocol=idx=>{const r=state.convertResults[idx];if(r)downloadText(safeName(r.downloadName||'converted')+'.json',JSON.stringify(r,null,2),'application/json;charset=utf-8');};
+
+
+async function loadRules(){if(state.rules.length){renderRulesTable();return;}try{const res=await fetch('/api/rules?_='+Date.now(),{cache:'no-store'});const data=await res.json();state.rules=data.rules||[];$('rulesTotal').textContent=data.counts?.total||0;$('rulesOfficial').textContent=data.counts?.official||0;$('rulesCustom').textContent=data.counts?.custom||0;$('rulesSections').textContent=(data.sections||[]).length;$('rulesMode').innerHTML='<option value="all">Все режимы</option>'+(data.modes||[]).map(m=>`<option>${esc(m)}</option>`).join('');$('rulesSection').innerHTML='<option value="all">Все разделы</option>'+(data.sections||[]).map(s=>`<option>${esc(s)}</option>`).join('');renderRulesTable();}catch(e){$('rulesTable').innerHTML='<div class="empty">Не удалось загрузить правила: '+esc(e.message)+'</div>';}}
+
+
+
+$('rulesSearch').addEventListener('input',renderRulesTable);$('rulesMode').addEventListener('change',renderRulesTable);$('rulesSection').addEventListener('change',renderRulesTable);
+
+
+
+function renderRulesTable(){const q=($('rulesSearch')?.value||'').trim().toLowerCase();const mode=$('rulesMode')?.value||'all';const section=$('rulesSection')?.value||'all';let rows=state.rules||[];if(mode!=='all')rows=rows.filter(r=>r.mode===mode);if(section!=='all')rows=rows.filter(r=>r.section===section);if(q)rows=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));$('rulesTable').innerHTML=rows.length?`<table><thead><tr><th>Режим</th><th>Формат</th><th>Раздел</th><th>Код/модуль</th><th>Правило</th><th>Источник</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.mode)}</td><td>${esc(r.format)}</td><td>${esc(r.section)}</td><td><span class="code">${esc(r.code)}</span><br><span class="pill info">${esc(r.severity)}</span></td><td><b>${esc(r.rule)}</b><br><span class="muted">${esc(r.description)}</span></td><td><span class="path">${esc(r.source)}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">По фильтру правила не найдены.</div>';}
+
+
+// RH_PATCH_SALARY_V3_START
+
+
+
+state.salaryFiles = state.salaryFiles || [];
+
+
+
+state.salaryResults = state.salaryResults || [];
+
+
+$('globalSearch').addEventListener('input',()=>{
+
+
+
+  const page=document.querySelector('.page.active')?.id||'';
+
+
+
+  if(page==='page-salary'&&$('salarySearch')){
+
+
+
+    $('salarySearch').value=$('globalSearch').value;
+
+
+
+    renderSalaryResults();
+
+
+
+  }
+
+
+
+});
+
+
+function setSalaryFiles(files){
+
+
+
+  state.salaryFiles=xmlFiles(files);
+
+
+
+  $('salaryFileList').textContent=state.salaryFiles.length?`Выбрано: ${state.salaryFiles.map(f=>f.name).join('; ')}`:'XML-файлы не выбраны';
+
+
+
+  $('salaryBtn').disabled=state.salaryFiles.length===0||location.protocol==='file:';
+
+
+
+  $('clearSalaryBtn').disabled=state.salaryFiles.length===0&&state.salaryResults.length===0;
+
+
+
+}
+
+
+if($('dropSalary')) setupDrop('dropSalary','salaryInput',setSalaryFiles);
+
+
+
+if($('salarySearch')) $('salarySearch').addEventListener('input',renderSalaryResults);
+
+
+if($('salaryBtn')) $('salaryBtn').addEventListener('click',async()=>{
+
+
+
+  if(location.protocol==='file:'){alert('Запустите сайт через START.bat.');return;}
+
+
+
+  $('salaryBtn').disabled=true;
+
+
+
+  $('salaryBtn').textContent='Считаю...';
+
+
+
+  state.salaryResults=[];
+
+
+
+  renderSalaryResults();
+
+
+
+  try{
+
+
+
+    for(const file of state.salaryFiles){
+
+
+
+      const content=await file.text();
+
+
+
+      const validateEl=$('salaryValidate');
+
+
+
+      const res=await fetch('/api/salary-transfer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,content,validate:Boolean(validateEl&&validateEl.checked)})});
+
+
+
+      let data=null;
+
+
+
+      try{data=await res.json();}catch(e){}
+
+
+
+      if(!res.ok)throw new Error((data&&data.error)||`HTTP ${res.status}`);
+
+
+
+      if(!data)throw new Error('Сервер вернул пустой ответ');
+
+
+
+      if(!data.converted&&!data.xml)data.converted=content;
+
+
+
+      data.originalContent=content;
+
+
+
+      state.salaryResults.push(data);
+
+
+
+      const sum=data.summary||{};
+
+
+
+      addActivity(`${file.name}: перекидка оклада, найдено ${sum.foundOv4||0}, изменено ${sum.changed||0}, пропущено ${sum.skipped||0}`,sum.skipped?'warning':'ok');
+
+
+
+      renderSalaryResults();
+
+
+
+    }
+
+
+
+  }catch(err){
+
+
+
+    addActivity('Ошибка перекидки оклада: '+err.message,'error');
+
+
+
+    alert('Ошибка перекидки оклада: '+err.message);
+
+
+
+  }finally{
+
+
+
+    $('salaryBtn').disabled=state.salaryFiles.length===0;
+
+
+
+    $('salaryBtn').textContent='₽ Рассчитать перекидку';
+
+
+
+    $('clearSalaryBtn').disabled=false;
+
+
+
+  }
+
+
+
+});
+
+
+if($('clearSalaryBtn')) $('clearSalaryBtn').addEventListener('click',()=>{
+
+
+
+  state.salaryFiles=[];state.salaryResults=[];
+
+
+
+  if($('salaryInput')) $('salaryInput').value='';
+
+
+
+  setSalaryFiles([]);
+
+
+
+  renderSalaryResults();
+
+
+
+});
+
+
+function salaryCsvFallback(result){
+
+
+
+  const head=['N','Статус','Сотрудник','Путь','Код','РазмерФЧ было','РазмерФЧ стало','Сумма','ШтатЕд','Норма','Факт','Сообщение'];
+
+
+
+  const body=(result.rows||[]).map(r=>[r.n,r.status,r.person,r.path,r.code,r.old_size,r.new_size,r.amount,r.shtat,r.norm,r.fact,r.message]);
+
+
+
+  return '\ufeff'+[head,...body].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+
+
+
+}
+
+
+function renderSalaryResults(){
+
+
+
+  const panel=$('salaryResultsPanel'),box=$('salaryResults');
+
+
+
+  if(!panel||!box)return;
+
+
+
+  panel.classList.toggle('hidden',state.salaryResults.length===0);
+
+
+
+  const q=($('salarySearch')?.value||'').trim().toLowerCase();
+
+
+
+  box.innerHTML=state.salaryResults.map((r,idx)=>{
+
+
+
+    const s=r.summary||{};
+
+
+
+    let rows=r.rows||[];
+
+
+
+    if(q)rows=rows.filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+
+
+
+    const v=r.validation?.summary;
+
+
+
+    const val=v?`<span class="pill ${v.errors?'error':v.warnings?'warning':'ok'}">Проверка: ${v.errors||0} ошибок, ${v.warnings||0} предупреждений</span>`:'';
+
+
+
+    const warn=(r.warnings||[]).map(x=>`<div class="muted">${esc(x)}</div>`).join('');
+
+
+
+    const preview=rows.length?`<table><thead><tr><th>Статус</th><th>Сотрудник</th><th>Расчет</th><th>Комментарий</th></tr></thead><tbody>${rows.map(x=>`<tr><td><span class="pill ${x.status==='skipped'?'warning':x.status==='changed'?'ok':'info'}">${esc(x.status||'')}</span></td><td>${esc(x.person||'—')}<br><span class="path">${esc(x.path||'')}</span></td><td>ОВ-04: ${esc(x.amount||'—')} · ставок: ${esc(x.shtat||'—')} · норма: ${esc(x.norm||'—')} · факт: ${esc(x.fact||'—')}<br><span class="muted">РазмерФЧ: ${esc(x.old_size||'—')} → <b>${esc(x.new_size||'—')}</b></span></td><td>${esc(x.message||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Строк по фильтру нет</div>';
+
+
+
+    return `<div class="convert-card"><div><b>${esc(r.filename||'file.xml')}</b> → <b>${esc(r.downloadName||'salary_recalc.xml')}</b></div><div><span class="pill info">Найдено ОВ-04: ${s.foundOv4||0}</span> <span class="pill ok">Изменено: ${s.changed||0}</span> <span class="pill info">Без изменений: ${s.same||0}</span> <span class="pill warning">Пропущено: ${s.skipped||0}</span> ${val}</div>${warn}<div class="btnrow"><button class="btn good" onclick="downloadSalaryXML(${idx})">Скачать XML</button><button class="btn" onclick="downloadSalaryCSV(${idx})">Скачать CSV-протокол</button><button class="btn" onclick="downloadSalaryJSON(${idx})">JSON</button></div><div class="table-wrap" style="margin-top:10px">${preview}</div></div>`;
+
+
+
+  }).join('');
+
+
+
+}
+
+
+window.downloadSalaryXML=idx=>{
+
+
+
+  const r=state.salaryResults[idx];
+
+
+
+  if(!r)return;
+
+
+
+  const xml=r.converted||r.xml||r.originalContent||'';
+
+
+
+  if(!xml){alert('XML-копия отсутствует в ответе сервера. Перезапустите Report Helper и примените патч v3 еще раз.');return;}
+
+
+
+  downloadText(r.downloadName||'salary_recalc.xml',xml,'application/xml;charset=utf-8');
+
+
+
+};
+
+
+
+window.downloadSalaryCSV=idx=>{const r=state.salaryResults[idx];if(r)downloadText(safeName(r.downloadName||r.filename||'salary')+'.csv',r.csv||salaryCsvFallback(r),'text/csv;charset=utf-8');};
+
+
+
+window.downloadSalaryJSON=idx=>{const r=state.salaryResults[idx];if(r)downloadText(safeName(r.downloadName||r.filename||'salary')+'.json',JSON.stringify(r,null,2),'application/json;charset=utf-8');};
+
+
+
+// RH_PATCH_SALARY_V3_END
+
+
+
+
+// RH_REESTR_SVOD_CLEAN_START
+state.reestrSvodRows=[];
+state.reestrSvodVersion='v8-clean-2026-05-19';
+
+function rhNormPerson(s){
+  return String(s||'').replace(/[\u00A0\u202F]/g,' ').replace(/\s+/g,' ').trim();
+}
+function rhPersonKey(s){
+  return rhNormPerson(s).toLocaleLowerCase('ru-RU').replace(/ё/g,'е');
+}
+function rhIsSnilsCell(s){
+  return /^\s*\d{3}-\d{3}-\d{3}\s+\d{2}\s*$/.test(String(s||''));
+}
+function rhLooksLikeMoney(s){
+  s=String(s||'').replace(/[\u00A0\u202F]/g,' ').trim();
+  if(!s)return false;
+  if(/[A-Za-zА-Яа-яЁё]/.test(s))return false;
+  if(/-\d{3}-/.test(s))return false;
+  return /^[-+]?\s*\d{1,3}(?:\s?\d{3})*(?:[,.]\d{1,2})?$/.test(s) || /^[-+]?\s*\d+(?:[,.]\d{1,2})?$/.test(s);
+}
+function rhMoneyToCents(s){
+  s=String(s||'').replace(/[\u00A0\u202F]/g,' ').trim();
+  if(!s)return 0;
+  if(!rhLooksLikeMoney(s))return 0;
+  var neg=/^-/.test(s.replace(/^\s+/,''));
+  s=s.replace(/[+\-]/g,'').replace(/\s+/g,'').replace(',', '.');
+  var parts=s.split('.');
+  var rub=parseInt(parts[0]||'0',10)||0;
+  var kop=(parts[1]||'').padEnd(2,'0').slice(0,2);
+  var cents=rub*100+(parseInt(kop||'0',10)||0);
+  return neg?-cents:cents;
+}
+function rhFmtCents(cents){
+  var neg=cents<0; cents=Math.abs(Math.round(cents||0));
+  var rub=Math.floor(cents/100); var kop=String(cents%100).padStart(2,'0');
+  return (neg?'-':'')+String(rub).replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ',' + kop;
+}
+function rhParseMoneyTable(text, kind){
+  var map=new Map();
+  var lines=String(text||'').replace(/\r/g,'').split('\n');
+  var skipped=0;
+  lines.forEach(function(line){
+    if(!line || !line.trim())return;
+    var cells=line.split('\t').map(function(x){return String(x||'').replace(/[\u00A0\u202F]/g,' ').trim();});
+    while(cells.length && cells[cells.length-1]==='') cells.pop();
+    if(!cells.length)return;
+    var first=rhNormPerson(cells[0]);
+    if(!first || /^(физ\s*лицо|фио|сотрудник)$/i.test(first)){return;}
+    var person=first;
+    if(!/[А-Яа-яЁё]/.test(person)){skipped++;return;}
+    var amountIdx=-1;
+    for(var i=cells.length-1;i>=1;i--){
+      if(rhIsSnilsCell(cells[i]))continue;
+      if(rhLooksLikeMoney(cells[i])){amountIdx=i;break;}
+    }
+    var cents=amountIdx>=0?rhMoneyToCents(cells[amountIdx]):0;
+    var key=rhPersonKey(person);
+    if(!key){skipped++;return;}
+    var rec=map.get(key);
+    if(!rec){rec={name:person,cents:0,lines:0};map.set(key,rec);}
+    rec.cents+=cents; rec.lines++;
+  });
+  return {map:map, skipped:skipped, kind:kind};
+}
+function rhCompareReestrSvod(){
+  var full=rhParseMoneyTable($('svodInput')?.value||'', 'full');
+  var reg=rhParseMoneyTable($('reestrInput')?.value||'', 'registry');
+  var keys=new Set();
+  full.map.forEach(function(v,k){keys.add(k);});
+  reg.map.forEach(function(v,k){keys.add(k);});
+  var rows=[];
+  keys.forEach(function(k){
+    var f=full.map.get(k); var r=reg.map.get(k);
+    var fullC=f?f.cents:0; var regC=r?r.cents:0; var diff=fullC-regC;
+    if(diff!==0){rows.push({name:(f&&f.name)||(r&&r.name)||k, full:fullC, registry:regC, diff:diff});}
+  });
+  rows.sort(function(a,b){return a.name.localeCompare(b.name,'ru');});
+  state.reestrSvodRows=rows;
+  rhRenderReestrSvod(full,reg);
+}
+function rhRenderReestrSvod(full,reg){
+  var rows=state.reestrSvodRows||[];
+  var panel=$('reestrSvodResultsPanel'), body=$('reestrSvodTbody'), meta=$('reestrSvodMeta'), exportBtn=$('exportReestrXlsBtn');
+  if(exportBtn)exportBtn.disabled=rows.length===0;
+  if(!panel||!body||!meta)return;
+  if(!rows.length){
+    panel.classList.add('hidden');
+    meta.innerHTML='Расхождений нет. Загружено физ лиц: полный свод — <b>'+full.map.size+'</b>, реестр — <b>'+reg.map.size+'</b>. Версия расчета: <b>'+state.reestrSvodVersion+'</b>.';
+    return;
+  }
+  panel.classList.remove('hidden');
+  body.innerHTML=rows.map(function(row){
+    return '<tr><td>'+esc(row.name)+'</td><td>'+rhFmtCents(row.full)+'</td><td>'+rhFmtCents(row.registry)+'</td><td class="rh-diff '+(row.diff<0?'negative':'')+'">'+rhFmtCents(row.diff)+'</td></tr>';
+  }).join('');
+  meta.innerHTML='Найдено расхождений: <b>'+rows.length+'</b>. Загружено физ лиц: полный свод — <b>'+full.map.size+'</b>, реестр — <b>'+reg.map.size+'</b>. Версия расчета: <b>'+state.reestrSvodVersion+'</b>.';
+}
+function rhExportReestrSvodXls(){
+  var rows=state.reestrSvodRows||[];
+  if(!rows.length){alert('Нет расхождений для выгрузки.');return;}
+  var html='\ufeff<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr><th>Физ лицо</th><th>Сумма расхождения</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+esc(r.name)+'</td><td>'+rhFmtCents(r.diff)+'</td></tr>';}).join('')+
+    '</tbody></table></body></html>';
+  downloadText('sverka_reestra_s_polnym_svodom.xls', html, 'application/vnd.ms-excel;charset=utf-8');
+}
+function rhClearReestrSvod(){
+  if($('svodInput'))$('svodInput').value='';
+  if($('reestrInput'))$('reestrInput').value='';
+  state.reestrSvodRows=[];
+  if($('reestrSvodTbody'))$('reestrSvodTbody').innerHTML='';
+  if($('reestrSvodResultsPanel'))$('reestrSvodResultsPanel').classList.add('hidden');
+  if($('exportReestrXlsBtn'))$('exportReestrXlsBtn').disabled=true;
+  if($('reestrSvodMeta'))$('reestrSvodMeta').textContent='Результат появится после сверки.';
+}
+if($('compareReestrBtn'))$('compareReestrBtn').addEventListener('click',rhCompareReestrSvod);
+if($('clearReestrBtn'))$('clearReestrBtn').addEventListener('click',rhClearReestrSvod);
+if($('exportReestrXlsBtn'))$('exportReestrXlsBtn').addEventListener('click',rhExportReestrSvodXls);
+// RH_REESTR_SVOD_CLEAN_END
+
+initEfs1Accordion();loadSystem();setExportButtons();renderCheck();loadRules();
+
+
+
+</script>
+</body>
+
+
+
+</html>
+
+
+

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="rChOShnAYChE.xsd"/>
+
+	<xs:complexType name="ТипВходящийДокументОбщ">
+		<xs:annotation>
+			<xs:documentation>Общие сведения для входящих документов</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="НомерВпачке" minOccurs="0" type="ТипЧисло3">
+				<xs:annotation>
+					<xs:documentation>Номер в пачке. Используется только при значении атрибута «Стадия» = «До обработки»</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипВходящийДокумент">
+		<xs:annotation>
+			<xs:documentation>Абстрактный блок «Входящий документ». Допустимые атрибуты блока Входящий документ: «Окружение», «Стадия». Данные атрибуты являются допустимыми также для всех расширений блока Входящий документ. Для файла входящих документов, представляемого страхователем, указание атрибутов блока Входящий документ, а также всех его расширений, не допускается.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="ТипВходящийДокументОбщ">
+				<xs:attribute name="Окружение" use="optional">
+					<xs:annotation>
+						<xs:documentation>Для файлов, представляемых страхователями, допускается только значение «В составе файла»</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:enumeration value="Единичный запрос"/>
+							<xs:enumeration value="В составе файла"/>
+							<xs:enumeration value="В составе выписки"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+				<xs:attribute name="Стадия" use="optional">
+					<xs:annotation>
+						<xs:documentation>Для файлов, представляемых страхователями, допускается только значение «До обработки»</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:enumeration value="До обработки"/>
+							<xs:enumeration value="После обработки"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:attribute>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="ТипСоставДокументов">
+		<xs:annotation>
+			<xs:documentation>Сведения о составе документов</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="Количество" type="ТипКоличество">
+				<xs:annotation>
+					<xs:documentation>Количество документов в составе</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="НаличиеДокументов" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Сведения о наличии документов определенного типа</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="ТипДокумента" type="ТипДокумента">
+							<xs:annotation>
+								<xs:documentation>Тип документа Количество документов определенного типа</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Количество" type="ТипКоличество">
+							<xs:annotation>
+								<xs:documentation>Количество документов определенного типа</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="ТипДокумента">
+		<xs:annotation>
+			<xs:documentation>Тип представленного документа</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="АНКЕТА_ЗЛ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_ОБ_ОБМЕНЕ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ДУБЛИКАТЕ"/>
+			<xs:enumeration value="РАСПИСКА"/>
+			<xs:enumeration value="ЗАПРОС_УТОЧНЕНИЯ_ЗАПОЛНЕННЫЙ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_СМЕРТИ"/>
+			<xs:enumeration value="АКТУАЛИЗАЦИЯ_ЛС_ЗЛ"/>
+			<xs:enumeration value="СТАРЫЕ_ИС_СЗВ-1"/>
+			<xs:enumeration value="СТАРЫЕ_ИС_СЗВ-3"/>
+			<xs:enumeration value="ИС_СЗВ-4-1"/>
+			<xs:enumeration value="ИС_СЗВ-4-2"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_СТРАХОВЫХ_ВЗНОСАХ_И_СТРАХОВОМ_СТАЖЕ_ЗЛ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_СУММЕ_ВЫПЛАТ_О_СТРАХОВЫХ_ВЗНОСАХ_И_СТРАХОВОМ_СТАЖЕ_ЗЛ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_СУММЕ_ВЫПЛАТ_И_ВОЗНАГРАЖДЕНИЙ"/>
+			<xs:enumeration value="ОПИСЬ_СВЕДЕНИЙ_ПЕРЕДАВАЕМЫХ_СТРАХОВАТЕЛЕМ"/>
+			<xs:enumeration value="СВОДНАЯ_ВЕДОМОСТЬ"/>
+			<xs:enumeration value="ВЕДОМОСТЬ_УПЛАТЫ"/>
+			<xs:enumeration value="ЗАПРОС_ВЫПИСКИ_СОБЕСА"/>
+			<xs:enumeration value="ЗАПРОС_ВЫПИСКИ_ЗЛ"/>
+			<xs:enumeration value="КОНВЕРТАЦИЯ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_ОБ_ИНЫХ_ПЕРИОДАХ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_ОБ_ОТКАЗЕ_ОТ_ФИНАНСИРОВАНИЯ_НЧТП"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_ОБ_ОТЗЫВЕ_ЗАЯВЛЕНИЯ_ОБ_ОТКАЗЕ_ОТ_ФИНАНСИРОВАНИЯ_НЧТП"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ВЫБОРЕ_УК"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ВЫБОРЕ_НПФ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ВЫБОРЕ_НПФ_ДОСРОЧНОЕ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ПЕРЕХОДЕ_ИЗ_НПФ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ПЕРЕХОДЕ_ИЗ_НПФ_ДОСРОЧНОЕ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_СМЕНЕ_НПФ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_СМЕНЕ_НПФ_ДОСРОЧНОЕ"/>
+			<xs:enumeration value="УВЕДОМЛЕНИЕ_НПФ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_РАСПРЕДЕЛЕНИИ_СПН"/>
+			<xs:enumeration value="АКТ_О_ВКЛЮЧЕНИИ_СВЕДЕНИЙ"/>
+			<xs:enumeration value="ФИКСИРОВАННЫЙ_ПЛАТЕЖ"/>
+			<xs:enumeration value="ЗАПРОС_СТРАХОВОГО_НОМЕРА"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_НАЗНАЧЕНИИ_ПЕНСИИ"/>
+			<xs:enumeration value="ВХОДЯЩАЯ_ОПИСЬ"/>
+			<xs:enumeration value="ВХОДЯЩАЯ_ОПИСЬ_ПО_СТРАХОВЫМ_ВЗНОСАМ"/>
+			<xs:enumeration value="ВХОДЯЩАЯ_ОПИСЬ_ПО_СУММАМ_ВЫПЛАТ"/>
+			<xs:enumeration value="СТРАХОВОЕ_СВИДЕТЕЛЬСТВО"/>
+			<xs:enumeration value="ЗАПРОС_УТОЧНЕНИЯ"/>
+			<xs:enumeration value="ВЫПИСКА_ИЗ_ЛС"/>
+			<xs:enumeration value="ОТКАЗ"/>
+			<xs:enumeration value="СОПРОВОДИТЕЛЬНАЯ_ВЕДОМОСТЬ"/>
+			<xs:enumeration value="РЕЕСТР_ДСВ_РАБОТОДАТЕЛЬ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_СТРАХОВОМ_СТАЖЕ_ЗЛ_ДЛЯ_УСТАНОВЛЕНИЯ_ПЕНСИИ"/>
+			<xs:enumeration value="РЕШЕНИЕ_ПРИ_ОСУЩЕСТВЛЕНИИ_ВЫПЛАТЫ_ЗА_СЧЕТ_СПН"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ВЫДАЧЕ_СЕРТИФИКАТА"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ВЫДАЧЕ_ДУБЛИКАТА"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_РАСПОРЯЖЕНИИ_МСК"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_ОБ_ОТКАЗЕ_ОТ_НАПРАВЛЕНИЯ_СРЕДСТВ_НА_НЧ"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_ОБ_АННУЛИРОВАНИИ"/>
+			<xs:enumeration value="РЕШЕНИЕ_О_ВЫДАЧЕ_СЕРТИФИКАТА"/>
+			<xs:enumeration value="РЕШЕНИЕ_ОБ_ОТКАЗЕ_В_ВЫДАЧЕ_СЕРТИФИКАТА"/>
+			<xs:enumeration value="РЕШЕНИЕ_ОБ_УДОВЛЕТВОРЕНИИ_ОТКАЗЕ"/>
+			<xs:enumeration value="УВЕДОМЛЕНИЕ_О_ВЫДАЧЕ_ДУБЛИКАТА_СЕРТИФИКАТА"/>
+			<xs:enumeration value="ЗАЯВЛЕНИЕ_О_ДОБРОВОЛЬНОМ_ВСТУПЛЕНИИ_В_ПРАВООТНОШЕНИЯ_В_ЦЕЛЯХ_УПЛАТЫ_ДСВ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_ДЛЯ_РАСЧЕТА_2014"/>
+			<xs:enumeration value="УВЕДОМЛЕНИЕ_ДСВ"/>
+			<xs:enumeration value="ПЛАТЕЖНОЕ_ПОРУЧЕНИЕ_ЮРИДИЧЕСКОГО_ЛИЦА"/>
+			<xs:enumeration value="ПЛАТЕЖНОЕ_ПОРУЧЕНИЕ_ФИЗИЧЕСКОГО_ЛИЦА"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_РОЖДЕНИИ_ЗЛ"/>
+			<xs:enumeration value="СВЕДЕНИЯ_О_СМЕРТИ_ЗЛ"/>
+			<xs:enumeration value="ДОКУМЕНТ_ДЛЯ_РАСЧЕТА_РСВ2_2015"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="ТипВХОДЯЩАЯ_ОПИСЬ">
+		<xs:annotation>
+			<xs:documentation>«Входящая опись» как расширение блока «Входящий документ». Отсутствует при значении атрибута «Окружение» = «Единичный запрос»</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="ТипВходящийДокумент">
+				<xs:sequence>
+					<xs:element name="ТипВходящейОписи">
+						<xs:annotation>
+							<xs:documentation>Тип входящей описи: опись пачки или опись расписок</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="50"/>
+								<xs:enumeration value="ОПИСЬ ПАЧКИ"/>
+								<xs:enumeration value="ОПИСЬ РАСПИСОК"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="СоставительПачки" type="ТипОрганизация">
+						<xs:annotation>
+							<xs:documentation>Сведения об организации сформировавшей пачку</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="НомерПачки" type="ТипНомерПачкиВнешний">
+						<xs:annotation>
+							<xs:documentation>Внешний номер пачки</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="СоставДокументов" type="ТипСоставДокументов">
+						<xs:annotation>
+							<xs:documentation>Сведения о составе документов</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ДатаСоставления" type="ТипДата">
+						<xs:annotation>
+							<xs:documentation>Дата составления пачки документов</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

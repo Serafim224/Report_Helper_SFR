@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru"  xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../../../Tipy.xsd"/>
+	<xs:include schemaLocation="../../TipyINDS.xsd"/>
+	<xs:include schemaLocation="../../../../TipyVchodyaschieDokumentyObschie.xsd"/>
+	<xs:complexType name="ТипПачкаСтарыхИС">
+		<xs:annotation>
+			<xs:documentation>Тариф страховых взносов</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ОтчетныйПериод" type="ТипОтчетныйПериод">
+				<xs:annotation>
+					<xs:documentation>Отчетный период</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="НачисленоВсего" type="ТипДеньги" minOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Начислено всего</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="НачисленоПоБольничным" type="ТипДеньги" minOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Начислено по больничным</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипЗаголовокСтарыхИС">
+		<xs:sequence>
+			<xs:element name="СтраховойНомер" type="ТипСтраховойНомер">
+				<xs:annotation>
+					<xs:documentation>Страховой номер</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ФИО" type="ТипФИО">
+				<xs:annotation>
+					<xs:documentation>ФИО</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Работодатель" type="ТипОрганизация">
+				<xs:annotation>
+					<xs:documentation>Страхователь</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ОтчетныйПериод" type="ТипОтчетныйПериод">
+				<xs:annotation>
+					<xs:documentation>Отчетный Период</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ДатаЗаполнения" type="ТипДата">
+				<xs:annotation>
+					<xs:documentation>Дата Заполнения</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ТарифСтраховыхВзносов" type="ТипТарифСВ">
+				<xs:annotation>
+					<xs:documentation>Тариф страховых взносов</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="СведенияОдоговоре" minOccurs="0" type="ТипДоговор">
+				<xs:annotation>
+					<xs:documentation>Сведения о договоре</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Валюта" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Валюта</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="20"/>
+						<xs:enumeration value="РУБ"/>
+						<xs:enumeration value="ДОЛ"/>
+						<xs:enumeration value="ДМ"/>
+						<xs:enumeration value=""/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<!--Тип Тариф -->
+	<xs:complexType name="ТипТарифСВ">
+		<xs:annotation>
+			<xs:documentation>Тариф страховых взносов</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="КодКатегории" type="ТипКодКатегорииТарифа" >
+				<xs:annotation>
+					<xs:documentation>Код категории</xs:documentation>
+				</xs:annotation>				
+			</xs:element>
+			<xs:element name="КодДополнительногоТарифа" type="ТипКодКатегорииТарифа" fixed="АВИА" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Код дополнительного тарифа</xs:documentation>
+				</xs:annotation>				
+			</xs:element>
+			<xs:element name="НазваниеКатегории" type="ТипНазваниеКатегорииТарифа" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Название категории</xs:documentation>
+				</xs:annotation>				
+			</xs:element>
+			<xs:element name="НазваниеДополнительногоТарифа" type="ТипНазваниеКатегорииТарифа" fixed="ЧЛЕН ЛЭВС" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Название дополнительного тарифа</xs:documentation>
+				</xs:annotation>				
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:simpleType name="ТипНазваниеКатегорииТарифа">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="20"/>						
+            <xs:enumeration value="НАЕМ/РАБОТНИК"/>
+            <xs:enumeration value="С/Х ПРЕДПРИЯТИЕ"/>
+            <xs:enumeration value="С/Х ОРГАНИЗАЦИЯ"/>
+            <xs:enumeration value="СТАЖ/ДОБРОВ/ПРАВООТН"/>
+            <xs:enumeration value="ДОБРОВ/ПРАВООТН"/>
+            <xs:enumeration value="БЕЗРАБОТНЫЙ"/>
+            <xs:enumeration value="ЧЛЕН ЛЭВС"/>
+            <xs:enumeration value="ИНД/ДОГОВОР"/>
+            <xs:enumeration value="ДОГОВОР/СХ"/>
+            <xs:enumeration value="ЧАСТНЫЙ АУДИТОР"/>
+            <xs:enumeration value="ИНД/ИНВАЛИД(0+0)"/>
+            <xs:enumeration value="ИНВАЛИД(0+0)"/>
+            <xs:enumeration value="ИНВАЛИД(28+0)"/>
+            <xs:enumeration value="ИНВАЛИД(20,6+0)"/>
+            <xs:enumeration value="ЧЛЕН ЛЭВС С/Х"/>
+            <xs:enumeration value="ЧЛЕН ЛЭВС ОВ"/>
+            <xs:enumeration value="ЧАСТНЫЙ ДЕТЕКТИВ"/>
+            <xs:enumeration value="ЧАСТНЫЙ НОТАРИУС"/>
+            <xs:enumeration value="ЧЛЕН ФЕРМ/ХОЗ"/>
+            <xs:enumeration value="АДВОКАТ"/>
+            <xs:enumeration value="ИНД/ПРЕДПРИН"/>
+            <xs:enumeration value="НАЕМНЫЙ/ЕДИНЫЙ"/>
+            <xs:enumeration value="ИНД/ЕДИНЫЙ"/>
+            <xs:enumeration value="НАЕМ/РАБОТНИК/ОВ"/>
+            <xs:enumeration value="С/Х ПРЕДПРИЯТИЕ/ОВ"/>
+            <xs:enumeration value="С/Х ОРГАНИЗАЦИЯ/ОВ"/>
+            <xs:enumeration value="НАЕМ/РАБОТНИК/ИНВ"/>
+            <xs:enumeration value="С/Х ПРЕДПРИЯТИЕ/ИНВ"/>
+            <xs:enumeration value="С/Х ОРГАНИЗАЦИЯ/ИНВ"/>
+            <xs:enumeration value="ОСОБЫЕ ВЫПЛАТЫ"/>
+            <xs:enumeration value=""/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="ТипКодКатегорииТарифа">
+		<xs:restriction base="xs:string">
+			<xs:minLength value="1"/>
+			<xs:maxLength value="4"/>
+			<xs:enumeration value="НР"/>
+			<xs:enumeration value="ФХ"/>
+			<xs:enumeration value="АД"/>
+			<xs:enumeration value="СХ"/>
+			<xs:enumeration value="ИП"/>
+			<xs:enumeration value="ИД"/>
+			<xs:enumeration value="ОВ"/>
+			<xs:enumeration value="ДТ"/>
+			<xs:enumeration value="АУ"/>
+			<xs:enumeration value="НТ"/>
+			<xs:enumeration value="ИПИВ"/>
+			<xs:enumeration value="НРИВ"/>
+			<xs:enumeration value="НРИН"/>
+			<xs:enumeration value="СХИН"/>
+			<xs:enumeration value="НРЕД"/>
+			<xs:enumeration value="ИПЕД"/>
+			<xs:enumeration value="АВИА"/>
+			<xs:enumeration value="АВСХ"/>
+			<xs:enumeration value="АВОВ"/>
+			<xs:enumeration value="БЕЗР"/>						
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

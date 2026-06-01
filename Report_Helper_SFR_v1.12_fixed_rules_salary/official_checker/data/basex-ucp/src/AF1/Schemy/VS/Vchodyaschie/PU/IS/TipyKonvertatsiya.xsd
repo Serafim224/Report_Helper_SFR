@@ -1,0 +1,585 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../../../Tipy.xsd"/>
+	<xs:include schemaLocation="../../TipyINDS.xsd"/>
+	<xs:include schemaLocation="../../../../TipyVchodyaschieDokumentyObschie.xsd"/>
+
+	<xs:complexType name="ТипСведенияОбАкте">
+
+		<xs:sequence>
+			<xs:element name="НаименованиеТО" type="Тип100"/>
+			<xs:element name="РегистрационныйНомерТО" type="ТипРегНомер"/>
+			<xs:element name="ДатаАкта" type="ТипДата"/>
+			<xs:element name="НомерАкта" type="Тип20Н"/>
+			<xs:element name="КодОснованияЗавершенияПравовойОбработки">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="15"/>
+						<xs:enumeration value="ПОЛНЫЙ ОБЪЕМ"/>
+						<xs:enumeration value="СМЕРТЬ ЗЛ"/>
+						<xs:enumeration value="ПЕНСИЯ"/>
+						<xs:enumeration value="НЕТ РЕЗУЛЬТАТА"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="НаименованиеОснованияЗавершенияПравовойОбработки" type="Тип100Н"
+				minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипКОНВЕРТАЦИЯ">
+		<xs:annotation>
+			<xs:documentation>Сведения о трудовом стаже застрахованного лица за период до регистрации в системе обязательного пенсионного страхования</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="ТипВходящийДокумент">
+				<xs:sequence>
+					<xs:element name="ВидФормы">
+						<xs:annotation>
+							<xs:documentation>Вид формы</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="СЗВ-К"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="ТипСведений">
+						<xs:annotation>
+							<xs:documentation>Тип сведений</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="15"/>
+								<xs:enumeration value="ИСХОДНАЯ"/>
+								<xs:enumeration value="КОРРЕКТИРУЮЩАЯ"/>
+								<xs:enumeration value="ОТМЕНЯЮЩАЯ"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="СтраховойНомер" type="ТипСтраховойНомер" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Страховой номер. Отсутствуют при значении атрибута «Окружение» = «В составе Выписки»</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ФИО" type="ТипФИО" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>ФИО. Отсутствуют при значении атрибута «Окружение» = «В составе Выписки»</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:choice>
+						<xs:annotation>
+							<xs:documentation>Дата рождения может быть представлена либо датой стандартной, либо датой особой</xs:documentation>
+						</xs:annotation>
+						<xs:element name="ДатаРождения" type="ТипДата">
+							<xs:annotation>
+								<xs:documentation>Дата рождения стандартная</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="ДатаРожденияОсобая" type="ТипДатаОсобая">
+							<xs:annotation>
+								<xs:documentation>Дата рождения особая</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:choice>
+					<xs:element name="ТерриториальныеУсловияНа31.12.2001" minOccurs="0"
+						type="ТипТерриториальныеУсловияСЗВ-К">
+						<xs:annotation>
+							<xs:documentation>Территориальные условия на 31.12.2001</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ФактПроживанияКрым" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Факт постоянного проживания на территории Республики Крым или на территории города федерального значения Севастополя по состоянию на 18 марта 2014 года
+								1 - да,
+								0 - нет.</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ФактПроживанияДНРЛНРЗОХО" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Факт постоянного проживания на территории Донецкой Народной Республики, Луганской Народной республики, Запорожской области, Херсонской области по состоянию на 30 сентября 2022 года
+								1 - да,
+								0 - нет.</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ФактПроживанияДНРЛНР" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Факт проживания на территории Донецкой Народной Республики или Луганской Народной республики в период с 11 мая 2014 года по 29 сентября 2022 года
+								1 - да,
+								0 - нет.</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ФактПроживанияЗОХО" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Факт проживания на территории Запорожской области или Херсонской области в период с 24 февраля по 29 сентября 2022 года 2014 года
+								1 - да,
+								0 - нет.</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ДатаЗаполнения" type="ТипДата">
+						<xs:annotation>
+							<xs:documentation>Дата заполнения</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="СтажДоРегистрации" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Стаж до регистрации</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="Количество" type="ТипКоличество">
+									<xs:annotation>
+										<xs:documentation>Количество</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="ПериодДеятельности" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:documentation>Период деятельности</xs:documentation>
+									</xs:annotation>
+
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="ВидДеятельности" minOccurs="1">
+												<xs:annotation>
+												<xs:documentation>Вид деятельности</xs:documentation>
+												</xs:annotation>
+												<xs:simpleType>
+												<xs:restriction base="xs:normalizedString">
+												<xs:enumeration value="РАБОТА"/>
+												<xs:enumeration value="ДВСТО"/>
+												<xs:enumeration value="СЛУЖБА"/>
+												<xs:enumeration value="РАБЗАГР"/>
+												<xs:enumeration value="СЛПРИЗ"/>
+												<xs:enumeration value="СОЦСТРАХ"/>
+												<xs:enumeration value="НЕРАБМАТЬ"/>
+												<xs:enumeration value="УХОД-ДЕТИ"/>
+												<xs:enumeration value="УХОД-ИНВД"/>
+												<xs:enumeration value="ТРУДЛИЦО"/>
+												<xs:enumeration value="УХОД-ВИЧ"/>
+												<xs:enumeration value="РЕАБИЛИТ"/>
+												<xs:enumeration value="ПРОФЗАБ"/>
+												<xs:enumeration value="ПЕРЕСМОТР"/>
+												<xs:enumeration value="ПРОВОВ"/>
+												<xs:enumeration value="РАБСВПК"/>
+												<xs:enumeration value="РАБВОВ"/>
+												<xs:enumeration value="СЛДАПБЛ"/>
+												<xs:enumeration value="ИЗЛВТР"/>
+												<xs:enumeration value="РАБЛОК"/>
+												<xs:enumeration value="СЛПРОЖ"/>
+												<xs:enumeration value="СТРАХБЛ"/>
+												<xs:enumeration value="ПРЗАГР"/>
+												<xs:enumeration value="ПРБЛОК"/>
+												<xs:enumeration value="ПРКОНЦ"/>
+												<xs:enumeration value="ПРОЖСУПР"/>
+												<xs:enumeration value="БЕЗР"/>
+												<xs:enumeration value="ТДКРЫМ"/>
+												<xs:enumeration value="ИПКРЫМ"/>
+												<xs:enumeration value="ДОГКРЫМ"/>
+												<xs:enumeration value="РАБСУД"/>
+												<xs:enumeration value="ТДДЛ"/>
+												<xs:enumeration value="ТДУЗХ"/>
+												<xs:enumeration value="ДОГИП"/>
+												<xs:enumeration value="ТДДЛ-КОМИС"/>
+												<xs:enumeration value="ТДУЗХ-КОМИС"/>
+												<xs:enumeration value="ДОГИП-КОМИС"/>
+												<xs:enumeration value="РАБОТА-КОМИС"/>
+												<xs:maxLength value="12"/>
+												</xs:restriction>
+												</xs:simpleType>
+											</xs:element>
+											<xs:element name="НаименованиеОрганизации" minOccurs="0"
+												type="Тип100Н">
+												<xs:annotation>
+												<xs:documentation>Наименование организации</xs:documentation>
+												</xs:annotation>
+											</xs:element>
+											<xs:element name="ВсеПериодыРаботы" maxOccurs="1"
+												minOccurs="0" type="ТипВсеПериодыРаботыСЗВ-К">
+												<xs:annotation>
+												<xs:documentation>Запись о периоде трудовой или иной общественно полезной деятельности</xs:documentation>
+												</xs:annotation>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="ТипВсеПериодыРаботыСЗВ-К">
+		<xs:sequence maxOccurs="1">
+			<xs:element name="Количество" type="ТипКоличество" maxOccurs="1" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Количество</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ПериодРаботы" maxOccurs="99" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Период работы</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="ОсновнаяСтрока">
+							<xs:annotation>
+								<xs:documentation>Основная строка</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="НомерСтроки" type="ТипЧисло2">
+										<xs:annotation>
+											<xs:documentation>Номер строки</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="ДатаНачалаПериода" type="ТипДата">
+										<xs:annotation>
+											<xs:documentation>Дата начала периода. Указывается дата начала периода работы. Дата не может быть позже 01.01.2002 года. Кроме случаев заполнения формы на гражданина Российской Федерации, постоянно проживающего по состоянию на 18 марта 2014 года на территории Республики Крым или на территории города федерального значения Севастополя на основании отметки о регистрации по месту жительства, проставляемой в паспорте гражданина Российской Федерации для видов деятельности: «ТДКРЫМ», «ИПКРЫМ», «ДОГКРЫМ». Дата не может быть позже 01.01.2016
+Кроме случаев заполнения формы на гражданина Российской Федерации, постоянно проживающего по состоянию на 30 сентября 2022 года на территории ДНР, ЛНР, Херсонской области, Запорожской области на основании отметки о регистрации по месту жительства, проставляемой в паспорте гражданина Российской Федерации, для видов деятельности: «ТДДЛ», «ТДУЗХ», «ДОГИП», «ТДДЛ-КОМИС», «ТДУЗХ-КОМИС», «ДОГИП-КОМИС» или «РАБОТА-КОМИС». Дата не может быть позже 31.12.2022</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="ДатаКонцаПериода" type="ТипДата">
+										<xs:annotation>
+											<xs:documentation>Дата конца периода. Указывается дата конца периода работы. Дата не может быть позже 01.01.2002 года. Кроме случаев заполнения формы на гражданина Российской Федерации, постоянно проживающего по состоянию на 18 марта 2014 года на территории Республики Крым или на территории города федерального значения Севастополя на основании отметки о регистрации по месту жительства, проставляемой в паспорте гражданина Российской Федерации для видов деятельности: «ТДКРЫМ», «ИПКРЫМ», «ДОГКРЫМ». Дата не может быть позже 01.01.2016
+Кроме случаев заполнения формы на гражданина Российской Федерации, постоянно проживающего по состоянию на 30 сентября 2022 года на территории ДНР, ЛНР, Херсонской области, Запорожской области на основании отметки о регистрации по месту жительства, проставляемой в паспорте гражданина Российской Федерации, для видов деятельности: «ТДДЛ», «ТДУЗХ», «ДОГИП», «ТДДЛ-КОМИС», «ТДУЗХ-КОМИС», «ДОГИП-КОМИС» или «РАБОТА-КОМИС». Дата не может быть позже 31.12.2022</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="ОсобенностиУчета"
+										type="ТипОсобенностиУчетаСЗВ-К" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Особенности учета</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="ДополнительныеСтроки" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Дополнительные строки</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="Количество" type="ТипМесяц">
+										<xs:annotation>
+											<xs:documentation>Количество</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="ОсобенностиУчета" maxOccurs="10">
+										<xs:annotation>
+											<xs:documentation>Особенности учета</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="ТерриториальныеУсловия"
+												type="ТипТерриториальныеУсловияСЗВ-К"
+												minOccurs="0">
+												<xs:annotation>
+												<xs:documentation>Сведения о территориальных условиях труда</xs:documentation>
+												</xs:annotation>
+												</xs:element>
+												<xs:element name="ОсобыеУсловияТруда"
+												type="ТипОсобыеУсловияТрудаСЗВ-К" minOccurs="0">
+												<xs:annotation>
+												<xs:documentation>Особые условия труда</xs:documentation>
+												</xs:annotation>
+												</xs:element>
+												<xs:element name="ИсчисляемыйСтаж"
+												type="ТипИсчисляемыйСтажСЗВ-К" minOccurs="0">
+												<xs:annotation>
+												<xs:documentation>Исчисляемый стаж</xs:documentation>
+												</xs:annotation>
+												</xs:element>
+												<xs:element name="ВыслугаЛет"
+												type="ТипВыслугаЛетСЗВ-К" minOccurs="0">
+												<xs:annotation>
+												<xs:documentation>Сведения о выслуге лет</xs:documentation>
+												</xs:annotation>
+												</xs:element>
+												<xs:element name="ПрофессияДолжность" minOccurs="0"
+												type="Тип100Н">
+												<xs:annotation>
+												<xs:documentation>Профессия или должность</xs:documentation>
+												</xs:annotation>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипВыслугаЛетСЗВ-К">
+		<xs:annotation>
+			<xs:documentation>Тип для представления сведений в выслуге лет</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ОснованиеВЛ" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Код основания выслуги лет</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:normalizedString">
+						<xs:enumeration value="ЗП78ГР"/>
+						<xs:enumeration value="ЗП78ВП"/>
+						<xs:enumeration value="ЗП78ФЛ"/>
+						<xs:enumeration value="ЗП78СС"/>
+						<xs:enumeration value="ЗП80ПД"/>
+						<xs:enumeration value="ЗП80РК"/>
+						<xs:enumeration value="ЗП81ГД"/>
+						<xs:enumeration value="ЗП81СМ"/>
+						<xs:enumeration value="ХИРУРГД"/>
+						<xs:enumeration value="ХИРУРСМ"/>
+						<xs:enumeration value="ТВОРЧ15"/>
+						<xs:enumeration value="ТВОРЧ20"/>
+						<xs:enumeration value="ТВОРЧ20В"/>
+						<xs:enumeration value="ТВОРЧ25"/>
+						<xs:enumeration value="ТВОРЧ25В"/>
+						<xs:enumeration value="ТВОРЧ30"/>
+						<xs:enumeration value="ТВОРЧ30В"/>
+						<xs:enumeration value="САМОЛЕТ"/>
+						<xs:enumeration value="СПЕЦАВ"/>
+						<xs:enumeration value="СПАСАВ"/>
+						<xs:enumeration value="УЧЛЕТ"/>
+						<xs:enumeration value="ВЫСШПИЛ"/>
+						<xs:enumeration value="НОРМАПР"/>
+						<xs:enumeration value="НОРМСП"/>
+						<xs:enumeration value="РЕАКТИВН"/>
+						<xs:enumeration value="ЛЕТРАБ"/>
+						<xs:enumeration value="ЛЕТИСП"/>
+						<xs:enumeration value="ОПЫТИСП"/>
+						<xs:enumeration value="ИСПКЛС1"/>
+						<xs:enumeration value="ИТСИСП"/>
+						<xs:enumeration value="ИТСМАВ"/>
+						<xs:enumeration value="ИНСПЕКТ"/>
+						<xs:enumeration value="УВД"/>
+						<xs:enumeration value="ИТС"/>
+						<xs:enumeration value="27-11ГР"/>
+						<xs:enumeration value="27-11ВП"/>
+						<xs:enumeration value="27-12"/>
+						<xs:enumeration value="28-СП"/>
+						<xs:enumeration value="27-СП"/>
+						<xs:enumeration value="28-ПД"/>
+						<xs:enumeration value="27-ПД"/>
+						<xs:enumeration value="28-ПДРК"/>
+						<xs:enumeration value="27-ПДРК"/>
+						<xs:enumeration value="28-ГД"/>
+						<xs:enumeration value="27-ГД"/>
+						<xs:enumeration value="28-СМ"/>
+						<xs:enumeration value="27-СМ"/>
+						<xs:enumeration value="28-ГДХР"/>
+						<xs:enumeration value="27-ГДХР"/>
+						<xs:enumeration value="28-СМХР"/>
+						<xs:enumeration value="27-СМХР"/>
+						<xs:enumeration value="27-14"/>
+						<xs:enumeration value="27-15"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:choice>
+				<xs:element name="ВыработкаВчасах" type="ТипВыработкаВчасах" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Выработка в часах</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="ВыработкаКалендарная" type="ТипВыработкаКалендарная" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Выработка календарная</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:choice>
+			<xs:element name="КодИсчисления" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:normalizedString">
+						<xs:enumeration value="463"/>
+						<xs:enumeration value="1067"/>
+						<xs:enumeration value="781"/>
+						<xs:enumeration value="464"/>
+						<xs:enumeration value="1066"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ДоляСтавки" minOccurs="0" type="ТипДес2"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипОсобенностиУчетаСЗВ-К">
+		<xs:annotation>
+			<xs:documentation>Особенности учета</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ТерриториальныеУсловия" type="ТипТерриториальныеУсловияСЗВ-К"
+				minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Сведения о территориальных условиях труда</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ОсобыеУсловияТруда" type="ТипОсобыеУсловияТрудаСЗВ-К" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Особые условия труда</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ИсчисляемыйСтаж" type="ТипИсчисляемыйСтажСЗВ-К" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Исчисляемый стаж</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ДекретДети" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Сведения об отпуске по уходу за ребенком, отпуске по беременности и родам, работе по договорам гражданско-правового характера, работе в рамках увеличенного расчетного периода, дополнительном отпуске для особых категорий застрахованных лиц, отпуске без сохранения содержания, периоде временной нетрудоспособности </xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:normalizedString">
+						<xs:enumeration value="ДЕТИ"/>
+						<xs:enumeration value="ДЕКРЕТ"/>
+						<xs:enumeration value="ДЛДЕТИ"/>
+						<xs:enumeration value="ДЕТИПРЛ"/>
+						<xs:enumeration value="ДОГОВОР"/>
+						<xs:enumeration value="УВПЕРИОД"/>
+						<xs:enumeration value="ДЛОТПУСК"/>
+						<xs:enumeration value="ЧАЭС"/>
+						<xs:enumeration value="АДМИНИСТР"/>
+						<xs:enumeration value="ВРНЕТРУД"/>
+						<xs:enumeration value="ВАХТА"/>
+						<xs:enumeration value="МЕСЯЦ"/>
+						<xs:enumeration value="КВАЛИФ"/>
+						<xs:enumeration value="КВАЛИФОБ"/>
+						<xs:enumeration value="КВАЛИФОЦ"/>
+						<xs:enumeration value="ОБЩЕСТ"/>
+						<xs:enumeration value="СДКРОВ"/>
+						<xs:enumeration value="ДИСПР"/>
+						<xs:enumeration value="ОТСТРАН"/>
+						<xs:enumeration value="ПРОСТОЙ"/>
+						<xs:enumeration value="УЧОТПУСК"/>
+						<xs:enumeration value="МЕДНЕТРУД"/>
+						<xs:enumeration value="НЕОПЛДОГ"/>
+						<xs:enumeration value="НЕОПЛАВТ"/>
+						<xs:enumeration value="ДОПВЫХ"/>
+						<xs:enumeration value="ВОЕНСЛ"/>
+						<xs:enumeration value="НЕОПЛ"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ВыслугаЛет" type="ТипВыслугаЛетСЗВ-К" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Сведения о выслуге лет</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ПрофессияДолжность" minOccurs="0" type="Тип100Н">
+				<xs:annotation>
+					<xs:documentation>Профессия или должность</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипОсобыеУсловияТрудаСЗВ-К">
+		<xs:sequence>
+			<xs:element name="ОснованиеОУТ" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Код основания для досрочного назначения трудовой пенсии</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:normalizedString">
+						<xs:maxLength value="6"/>
+						<xs:enumeration value="ЗП12А"/>
+						<xs:enumeration value="27-1"/>
+						<xs:enumeration value="ЗП12Б"/>
+						<xs:enumeration value="27-2"/>
+						<xs:enumeration value="ЗП12В"/>
+						<xs:enumeration value="27-3"/>
+						<xs:enumeration value="ЗП12Г"/>
+						<xs:enumeration value="27-4"/>
+						<xs:enumeration value="ЗП12Д"/>
+						<xs:enumeration value="27-5"/>
+						<xs:enumeration value="ЗП12Е"/>
+						<xs:enumeration value="27-6"/>
+						<xs:enumeration value="ЗП12Ж"/>
+						<xs:enumeration value="27-7"/>
+						<xs:enumeration value="ЗП12З"/>
+						<xs:enumeration value="27-8"/>
+						<xs:enumeration value="ЗП12И"/>
+						<xs:enumeration value="27-9"/>
+						<xs:enumeration value="ЗП12К"/>
+						<xs:enumeration value="27-10"/>
+						<xs:enumeration value="ЗП12Л"/>
+						<xs:enumeration value="ЗП12М"/>
+						<xs:enumeration value="28-ОС"/>
+						<xs:enumeration value="27-ОС"/>
+						<xs:enumeration value="ЗП12О"/>
+						<xs:enumeration value="28-ПЖ"/>
+						<xs:enumeration value="27-ПЖ"/>
+						<xs:enumeration value="СЕВ26"/>
+						<xs:enumeration value="28-СЕВ"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="ПозицияСписка" minOccurs="0" type="Тип20Н"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипТерриториальныеУсловияСЗВ-К">
+		<xs:sequence>
+			<xs:element name="ОснованиеТУ">
+				<xs:simpleType>
+					<xs:restriction base="xs:normalizedString">
+						<xs:maxLength value="8"/>
+						<xs:enumeration value="РКС"/>
+						<xs:enumeration value="МКС"/>
+						<xs:enumeration value="Ч31"/>
+						<xs:enumeration value="Ч33"/>
+						<xs:enumeration value="Ч34"/>
+						<xs:enumeration value="Ч35"/>
+						<xs:enumeration value="Ч36"/>
+						<xs:enumeration value="РКСМ"/>
+						<xs:enumeration value="МКСР"/>
+						<xs:enumeration value="СЕЛО"/>
+						<xs:enumeration value="РКСР"/>
+						<xs:enumeration value="МКС-РКСР"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="Коэффициент" minOccurs="0" type="ТипДес2"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ТипИсчисляемыйСтажСЗВ-К">
+		<xs:sequence>
+			<xs:element name="ОснованиеИС" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Основание ИС</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:normalizedString">
+						<xs:maxLength value="7"/>
+						<xs:enumeration value="СЕЗОН"/>
+						<xs:enumeration value="ПОЛЕ"/>
+						<xs:enumeration value="УИК104"/>
+						<xs:enumeration value="ВОДОЛАЗ"/>
+						<xs:enumeration value="ЛЕПРО"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:choice>
+				<xs:element name="ВыработкаВчасах" type="ТипВыработкаВчасах" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Выработка в часах</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="ВыработкаКалендарная" type="ТипВыработкаКалендарная" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Выработка календарная</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:choice>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

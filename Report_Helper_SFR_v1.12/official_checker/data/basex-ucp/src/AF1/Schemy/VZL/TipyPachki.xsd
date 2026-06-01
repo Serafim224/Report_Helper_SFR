@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:annotation>
+		<xs:documentation xml:lang="ru">XML-подсхема для проверки документов - Типы данных</xs:documentation>
+	</xs:annotation>
+	<xs:include schemaLocation="Tipy.xsd"/>
+	<xs:include schemaLocation="../TipyPachkiObschie.xsd"/>
+	<xs:include schemaLocation="Ischodyaschie/TipyISChODYaSchIE_DOKUMENTY.xsd"/>
+	<xs:include schemaLocation="Vchodyaschie/TipyVChODYaSchIE_DOKUMENTY.xsd"/>
+	<xs:include schemaLocation="Ischodyaschie/TipyADI_5.xsd"/>
+
+	<xs:complexType name="ТипЗаголовокФайлаЗаявл">
+		<xs:complexContent>
+			<xs:restriction base="ТипЗаголовокФайла">
+				<xs:sequence>
+					<xs:element name="ВерсияФормата" type="xs:string" fixed="07.00">
+						<xs:annotation>
+							<xs:documentation>Версия используемого для документа формата, например "07.00"</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ТипФайла" type="ТипТипФайла" fixed="ВНЕШНИЙ">
+						<xs:annotation>
+							<xs:documentation>Тип файла по отношению К ПФР, например ВНЕШНИЙ</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ПрограммаПодготовкиДанных" type="ТипПрограммаПодготовкиДанных">
+						<xs:annotation>
+							<xs:documentation>Название и версия программного средства используемого для подготовки файла с данными</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ИсточникДанных">
+						<xs:annotation>
+							<xs:documentation>Источник представивший файлы с данными</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="ТипИсточникДанных">
+								<xs:enumeration value="ОПФР-ЛИЧНО"/>
+								<xs:enumeration value="ОПФР-ПРОЧЕЕ"/>
+								<xs:enumeration value="НПФ"/>
+								<xs:enumeration value="ПФР"/>
+								<xs:enumeration value="ОРГАН_ЗАГС"/>
+								<xs:enumeration value="ПОРТАЛ ГОСУСЛУГ"/>
+								<xs:enumeration value="АГЕНТ ПОРТАЛА ПФР"/>
+								<xs:enumeration value="МФЦ"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:restriction>
+		</xs:complexContent>
+	</xs:complexType>
+
+
+
+	<xs:complexType name="ТипПачкаИсходящихДокументов">
+		<xs:annotation>
+			<xs:documentation>Абстрактный блок «ПачкаИсходящихДокументов».</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ВХОДЯЩАЯ_ОПИСЬ" type="ТипВХОДЯЩАЯ_ОПИСЬ" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Входящая опись. Отсутствуют при значении атрибута «Окружение» = «Единичный запрос»</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="СОПРОВОДИТЕЛЬНАЯ_ВЕДОМОСТЬ" type="ТипАДИ-5" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Исходящая опись по форме АДИ-5. Отсутствуют при значении атрибута «Окружение» = «Единичный запрос»</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="Окружение" use="optional" type="xs:string">
+			<xs:annotation>
+				<xs:documentation></xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="Стадия" use="optional" type="xs:string">
+			<xs:annotation>
+				<xs:documentation></xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+	</xs:complexType>
+</xs:schema>

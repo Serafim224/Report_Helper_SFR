@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru"  xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:include schemaLocation="../Tipy.xsd"/>
+	<xs:include schemaLocation="TipyVChODYaSchIE_DOKUMENTY.xsd"/>
+
+	<xs:complexType name="ТипАНКЕТА_ЗЛ">
+		<xs:complexContent>
+			<xs:extension base="ТипВходящийДокумент">
+				<xs:sequence>
+					<xs:element name="АнкетныеДанные" type="ТипАнкета">
+						<xs:annotation>
+							<xs:documentation>Анкетные данные</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="УдостоверяющийДокумент" type="ТипУдостоверяющийДокумент">
+						<xs:annotation>
+							<xs:documentation>Удостоверяющий документ</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="ДатаЗаполнения" type="ТипДата">
+						<xs:annotation>
+							<xs:documentation>Дата заполнения</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

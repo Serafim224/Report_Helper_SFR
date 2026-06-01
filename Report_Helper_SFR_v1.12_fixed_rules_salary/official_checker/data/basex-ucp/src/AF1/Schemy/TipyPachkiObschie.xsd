@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns="http://schema.pfr.ru" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://schema.pfr.ru" elementFormDefault="qualified">
+
+	<xs:annotation>
+		<xs:documentation xml:lang="ru">XML-подсхема для проверки документов - Типы данных</xs:documentation>
+	</xs:annotation>
+	<xs:include schemaLocation="TipyVchodyaschieDokumentyObschie.xsd"/>
+
+	<xs:complexType name="ТипЗаголовокФайла">
+		<xs:annotation>
+			<xs:documentation>Сведения о версии формата, типе файла, программе подготовки данных и источнике данных</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="ВерсияФормата" type="xs:string" fixed="07.00">
+				<xs:annotation>
+					<xs:documentation>Версия используемого для документа формата, например "07.00"</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ТипФайла" type="ТипТипФайла">
+				<xs:annotation>
+					<xs:documentation>Тип файла по отношению к СФР, например ВНЕШНИЙ</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ПрограммаПодготовкиДанных" type="ТипПрограммаПодготовкиДанных">
+				<xs:annotation>
+					<xs:documentation>Название и версия программного средства используемого для подготовки файла с данными</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ИсточникДанных" type="ТипИсточникДанных">
+				<xs:annotation>
+					<xs:documentation>Источник представивший файлы с данными</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="ТипТипФайла">
+		<xs:annotation>
+			<xs:documentation>Тип файла по отношению к СФР, например ВНЕШНИЙ</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="ВНЕШНИЙ"/>
+			<xs:enumeration value="ВНУТРЕННИЙ"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="ТипПачкаВходящихДокументов">
+		<xs:annotation>
+			<xs:documentation>Абстрактный блок «ПачкаВходящихДокументов». Обязательные атрибуты блока Пачка входящих документов: «Окружение», «Стадия»</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="Окружение" use="required">
+			<xs:annotation>
+				<xs:documentation>Для файлов, представляемых страхователями, допускается только значение «В составе файла»</xs:documentation>
+			</xs:annotation>
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="Единичный запрос"/>
+					<xs:enumeration value="В составе файла"/>
+					<xs:enumeration value="В составе выписки"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="Стадия" use="required">
+			<xs:annotation>
+				<xs:documentation>Для файлов, представляемых страхователями, допускается только значение «До обработки»</xs:documentation>
+			</xs:annotation>
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="До обработки"/>
+					<xs:enumeration value="После обработки"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xs:complexType>
+</xs:schema>

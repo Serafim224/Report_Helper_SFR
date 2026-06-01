@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns="http://пф.рф/ЗПЭД/2020-02-11" xmlns:УТ2="http://пф.рф/УТ/2017-08-21" xmlns:АФ5="http://пф.рф/АФ/2018-12-07" xmlns:ЭДО="http://пф.рф/ВС/ЭДО/типы/2019-09-27" version="2.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://пф.рф/ЗПЭД/2020-02-11">
+	<xs:import namespace="http://пф.рф/УТ/2017-08-21" schemaLocation="../../UnifTipy_2017-08-21.xsd" />
+	<xs:import namespace="http://пф.рф/АФ/2018-12-07" schemaLocation="../../TipyAF_2018-12-07.xsd" />
+	<xs:import namespace="http://пф.рф/ВС/ЭДО/типы/2019-09-27" schemaLocation="TipyEDO_2019-09-27.xsd" />
+	<xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="../../xmldsig_core_schema.xsd" />
+	<xs:annotation>
+		<xs:documentation>Заявление на подключение страхователя к электронному документообороту СФР</xs:documentation>
+	</xs:annotation>
+	<xs:element name="ЭДПФР">
+		<xs:annotation>
+			<xs:documentation>Корневой элемент. Электронный документ ЗПЭД (Заявление на подключение страхователя к электронному документообороту СФР). Содержит сведения самого документа и служебную информацию об электронном документе.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:all>
+				<xs:element name="ЗПЭД">
+					<xs:annotation>
+						<xs:documentation>Заявление на подключение страхователя к электронному документообороту СФР</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Страхователь">
+								<xs:annotation>
+									<xs:documentation>Выбор одного из: блок сведений о юридическом лице или блок сведений об индивидуальном предпринимателе</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:sequence>
+										<xs:choice>
+											<xs:element name="ЮЛ">
+												<xs:annotation>
+													<xs:documentation>Блок сведений о юридическом лице</xs:documentation>
+												</xs:annotation>
+												<xs:complexType>
+													<xs:sequence>
+														<xs:group ref="ЭДО:ГрРеквизитыЮЛ">
+															<xs:annotation>
+																<xs:documentation>Регистрационный номер, наименование, краткое наименование, ИНН, КПП юридического лица</xs:documentation>
+															</xs:annotation>
+														</xs:group>
+														<xs:group ref="ЭДО:ГрКонтактнаяИнформация">
+															<xs:annotation>
+																<xs:documentation>Номер телефона и адрес электронной почты юридического лица</xs:documentation>
+															</xs:annotation>
+														</xs:group>
+													</xs:sequence>
+												</xs:complexType>
+											</xs:element>
+											<xs:element name="ИП">
+												<xs:annotation>
+													<xs:documentation>Блок сведений об индивидуальном предпринимателе</xs:documentation>
+												</xs:annotation>
+												<xs:complexType>
+													<xs:sequence>
+														<xs:element ref="УТ2:РегНомер">
+															<xs:annotation>
+																<xs:documentation>Регистрационный номер, присвоенный индивидуальному предпринимателю при регистрации в качестве страхователя</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element ref="УТ2:ФИО">
+															<xs:annotation>
+																<xs:documentation>Фамилия, имя, отчество индивидуального предпринимателя</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element ref="УТ2:СНИЛС">
+															<xs:annotation>
+																<xs:documentation>Страховой номер индивидуального лицевого счета застрахованного лица (индивидуального предпринимателя)</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element ref="УТ2:ИНН">
+															<xs:annotation>
+																<xs:documentation>ИНН индивидуального предпринимателя</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:group ref="ЭДО:ГрКонтактнаяИнформация">
+															<xs:annotation>
+																<xs:documentation>Номер телефона и адрес электронной почты индивидуального предпринимателя</xs:documentation>
+															</xs:annotation>
+														</xs:group>
+													</xs:sequence>
+												</xs:complexType>
+											</xs:element>
+										</xs:choice>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="Оператор">
+								<xs:annotation>
+									<xs:documentation>Блок сведений об операторе ЭДО СФР</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element ref="УТ2:РегНомер">
+											<xs:annotation>
+												<xs:documentation>Регистрационный номер, присвоенный организации при регистрации в качестве страхователя</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element ref="УТ2:НаименованиеКраткое">
+											<xs:annotation>
+												<xs:documentation>Наименование юридического лица</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element ref="УТ2:ИНН">
+											<xs:annotation>
+												<xs:documentation>ИНН юридического лица</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element ref="УТ2:КПП">
+											<xs:annotation>
+												<xs:documentation>КПП юридического лица</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="ПредставительСотрудник" type="УТ2:ТипДолжностноеЛицо" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>Блок сведений о представителе</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="СлужебнаяИнформация" type="АФ5:ТипСлужебнаяИнформацияЭП" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Служебная информация об электронном документе</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="Signature" xmlns="http://www.w3.org/2000/09/xmldsig#" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Электронная подпись (ЭП). Электронный документ, для которого законодательством Российской Федерации предусмотрена юридически значимая подпись, должен быть подписан усиленной квалифицированной электронной подписью в соответствии со спецификацией XMLDSig</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:all>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="Windows-1251"?>
+<xs:schema version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified" xmlns="http://schema.pfr.ru" targetNamespace="http://schema.pfr.ru">
+	<xs:annotation>
+		<xs:documentation>Запрос об уточнении сведений заполненный</xs:documentation>
+	</xs:annotation>
+	<xs:include schemaLocation="../Tipy.xsd"/>
+	<xs:include schemaLocation="../../TipyObschie.xsd"/>
+	<xs:include schemaLocation="../TipyPachki.xsd"/>
+	<xs:include schemaLocation="TipyVChODYaSchIE_DOKUMENTY.xsd"/>
+
+	<xs:element name="ФайлПФР">
+		<xs:annotation>
+			<xs:documentation>Корневой элемент</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="ИмяФайла">
+					<xs:simpleType>
+						<xs:restriction base="ТипИмяФайла"/>
+					</xs:simpleType>
+				</xs:element>
+				<xs:element name="ЗаголовокФайла" type="ТипЗаголовокФайла"/>
+				<xs:element name="ПачкаВходящихДокументов">
+					<xs:complexType>
+						<xs:complexContent>
+							<xs:extension base="ТипПачкаВходящихДокументов">
+								<xs:sequence>
+									<xs:element name="ВХОДЯЩАЯ_ОПИСЬ" type="ТипВХОДЯЩАЯ_ОПИСЬ">
+										<xs:annotation>
+											<xs:documentation>Входящая опись. Отсутствует при значении атрибута «Окружение» = «Единичный запрос»</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="ЗАПРОС_УТОЧНЕНИЯ_ЗАПОЛНЕННЫЙ" minOccurs="1" maxOccurs="200">
+										<xs:annotation>
+											<xs:documentation>«Запрос об уточнении сведений заполненный» как расширение блока «Входящий документ</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:complexContent>
+												<xs:extension base="ТипВходящийДокумент">
+													<xs:sequence>
+														<xs:element name="ПородившийИсходящий" type="ТипСистемныйНомерИсходящий">
+															<xs:annotation>
+																<xs:documentation>Системный номер исходящий породившего запроса</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element name="ФИО" type="ТипФИО">
+															<xs:annotation>
+																<xs:documentation>ФИО</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element name="Пол" type="ТипПол">
+															<xs:annotation>
+																<xs:documentation>Пол</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:group ref="ГруппаДатаРождения">
+															<xs:annotation>
+																<xs:documentation>Дата рождения</xs:documentation>
+															</xs:annotation>
+														</xs:group>
+														<xs:element name="МестоРождения" type="ТипМестоРождения" minOccurs="0">
+															<xs:annotation>
+																<xs:documentation>Место рождения</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element name="УдостоверяющийДокумент" type="ТипУдостоверяющийДокумент">
+															<xs:annotation>
+																<xs:documentation>Удостоверяющий документ</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+														<xs:element name="ПредставленныеФормы">
+															<xs:annotation>
+																<xs:documentation>Перечень форм, представлявшихся ранее с отметками ЗЛ об их представлении</xs:documentation>
+															</xs:annotation>
+															<xs:complexType>
+																<xs:sequence>
+																	<xs:element name="ЗаполненнаяПрежняяРегистрация" maxOccurs="unbounded">
+																		<xs:annotation>
+																			<xs:documentation>Сведения о представленных ранее формах со сведениями Анкеты ЗЛ с отметками ЗЛ об их представлении </xs:documentation>
+																		</xs:annotation>
+																		<xs:complexType>
+																			<xs:sequence>
+																				<xs:element name="ПрежняяРегистрация" type="ТипПрежняяРегистрация">
+																					<xs:annotation>
+																						<xs:documentation>Сведения о прежней регистрация (представленной ранее формы со сведениями Анкеты ЗЛ)</xs:documentation>
+																					</xs:annotation>
+																				</xs:element>
+																				<xs:element name="ФормуПредставлял">
+																					<xs:annotation>
+																						<xs:documentation>Отметка ЗЛ о представлении формы. Указывается:
+"Да" - застрахованное лицо заявляет, что регистрировалось в данном территориальном органе СФР или через данного страхователя (работодателя). Территориальный орган СФР может потребовать представления документов, подтверждающих факт регистрации застрахованного лица (страхового свидетельства, копий форм СЗВ-1, СЗВ-3, СЗВ-4-1 или СЗВ-4-2).
+"Нет" - застрахованное лицо заявляет, что не регистрировалось в данном территориальном органе СФР либо через данного страхователя (работодателя)</xs:documentation>
+																					</xs:annotation>
+																					<xs:simpleType>
+																						<xs:restriction base="xs:string">
+																							<xs:maxLength value="3"/>
+																							<xs:enumeration value="ДА"/>
+																							<xs:enumeration value="НЕТ"/>
+																						</xs:restriction>
+																					</xs:simpleType>
+																				</xs:element>
+																			</xs:sequence>
+																		</xs:complexType>
+																	</xs:element>
+																</xs:sequence>
+															</xs:complexType>
+														</xs:element>
+
+														<xs:element name="ДатаЗаполнения" type="ТипДата">
+															<xs:annotation>
+																<xs:documentation>Дата заполнения</xs:documentation>
+															</xs:annotation>
+														</xs:element>
+													</xs:sequence>
+												</xs:extension>
+											</xs:complexContent>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:extension>
+						</xs:complexContent>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>
