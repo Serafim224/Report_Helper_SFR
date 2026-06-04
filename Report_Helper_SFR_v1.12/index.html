@@ -171,7 +171,7 @@
 
 
 
-          <div class="brand-sub">RH · проверка отчетов СФР</div>
+          <div class="brand-sub">RH · проверки СФР ПО ПД</div>
 
 
 
@@ -188,7 +188,7 @@
         <div class="nav-group efs1-nav-group" id="efs1NavGroup">
           <button type="button" class="nav-toggle active" id="efs1NavToggle" aria-expanded="false" aria-controls="efs1NavSubmenu">
             <span class="ico">Е1</span>
-            <span class="nav-label">ЕФС-1</span>
+            <span class="nav-label">СФР / ПО ПД</span>
             <span class="nav-arrow" aria-hidden="true">▾</span>
           </button>
 
@@ -320,7 +320,7 @@
 
 
 
-                <div><div class="panel-title">Загрузка отчетов</div><div class="panel-caption">Выберите один или несколько XML-файлов ЕФС-1</div></div>
+                <div><div class="panel-title">Загрузка отчетов</div><div class="panel-caption">Выберите один или несколько XML-файлов СФР / ПО ПД</div></div>
 
 
 
@@ -344,7 +344,7 @@
 
 
 
-                  <span>Форматы: ЕФС-1 2024-01-01 и 2026-01-01</span>
+                  <span>Форматы: ЕФС-1, СЗВ-КОРР, СЗВ-М, СЗВ-СТАЖ, СЗВ-ТД, АДВ, ОДВ и другие из ПО ПД</span>
 
 
 
@@ -956,11 +956,11 @@
 
 
 
-          <div class="stat"><div class="label">Адаптированных</div><div id="rulesCustom" class="value info">0</div><div class="trend">Python-валидатор 2026/fallback</div></div>
+          <div class="stat"><div class="label">Адаптированных</div><div id="rulesCustom" class="value info">0</div><div class="trend">Python-валидатор ЕФС-1 2026/fallback</div></div>
 
 
 
-          <div class="stat yellow"><div class="label">Разделов</div><div id="rulesSections" class="value yellow">0</div><div class="trend">группы проверок</div></div>
+          <div class="stat yellow"><div class="label">Разделов</div><div id="rulesSections" class="value yellow">0</div><div class="trend">формы и группы проверок</div></div>
 
 
 
@@ -980,7 +980,7 @@
 
 
 
-            <div><div class="panel-title">Правила проверки</div><div class="panel-caption">Все пункты, по которым программа проверяет отчет</div></div>
+            <div><div class="panel-title">Правила проверки</div><div class="panel-caption">Все пункты, по которым программа проверяет документы через ПО ПД и адаптированные правила RH</div></div>
 
 
 
@@ -1125,11 +1125,11 @@ function setPage(page){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   target.classList.add('active');
   const titles={
-    check:['Проверка отчетности','Загрузка XML, проверка ошибок, протокол и Excel по сотрудникам'],
-    convert:['Конвертер','Перевод структуры XML в старый формат 2024 без перехода в 2022'],
-    salary:['Перекидка оклада','ЕФС-1 1.3: расчет РазмерФЧ по формуле ОВ-04'],
+    check:['Проверка отчетности','Загрузка XML любых поддерживаемых форм СФР ПО ПД, протокол и Excel'],
+    convert:['Конвертер ЕФС-1','Перевод структуры ЕФС-1 в формат 2024 без перехода в 2022'],
+    salary:['Перекидка оклада ЕФС-1','ЕФС-1 1.3: расчет РазмерФЧ по формуле ОВ-04'],
     'reestr-svod':['Сверка Реестра с Полным сводом','Сравнение сумм по физ лицам и выгрузка расхождений в Excel'],
-    rules:['Правила проверки','Все пункты и источники проверок отчета']
+    rules:['Правила проверки','Все пункты и источники проверок СФР ПО ПД']
   };
   const t=titles[safePage]||titles.check;
   $('pageTitle').textContent=t[0];

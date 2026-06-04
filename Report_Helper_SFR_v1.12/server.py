@@ -206,7 +206,7 @@ def main():
     httpd = ThreadingHTTPServer((host, port), ReportHelperHandler)
     print("=" * 70)
     print("Report Helper запущен")
-    print("Локальная проверка отчетности СФР/ЕФС-1")
+    print("Локальная проверка отчетности СФР / ПО ПД")
     print(f"Откройте сайт: {url}")
     print("Чтобы остановить программу, закройте это окно или нажмите Ctrl+C")
     print("=" * 70)

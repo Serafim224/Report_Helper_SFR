@@ -4,6 +4,7 @@ import ast
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from official_formats import display_format_from_folder, section_from_text as _official_section_from_text, version_from_text
 
 # RH_RULES_RESTORE_V1_START
 # Static snapshot is used only as a fallback if AST extraction from efs1_validator.py
@@ -1026,50 +1027,48 @@ def _extract_custom_rules(base_dir: Path) -> List[Dict[str, Any]]:
 def _official_rules(base_dir: Path) -> List[Dict[str, Any]]:
     rules: List[Dict[str, Any]] = []
     xq_root = base_dir / "official_checker" / "data" / "basex-ucp" / "src" / "AF" / "XQuery"
-    for version in ["S_EFS-1_2024-01-01", "S_EFS-1_2022-09-22"]:
-        folder = xq_root / version
-        if not folder.exists():
-            continue
-        fmt = version.replace("S_EFS-1_", "")
-        for file in sorted(folder.glob("*.xquery")):
-            stem = file.stem
-            if "SZV-TD" in stem:
-                section = "1.1 СЗВ-ТД"
-            elif "STAZ" in stem or "Stazh" in stem or "Lgot" in stem:
-                section = "1.2 СЗВ-СТАЖ"
-            elif "SZPGos" in stem:
-                section = "1.3 СЗПГос"
-            elif "STRAChOVATEL" in stem:
-                section = "Страхователь"
-            elif stem.endswith("ZL") or "VSZL" in stem:
-                section = "Застрахованные лица"
-            else:
-                section = "Общие"
+    if xq_root.exists():
+        for folder in sorted(xq_root.glob("S_*")):
+            if not folder.is_dir():
+                continue
+            fmt = display_format_from_folder(folder.name)
+            for file in sorted(folder.glob("*.xquery")):
+                stem = file.stem
+                section = _official_section_from_text(folder.name + " " + stem)
+                rel = file.relative_to(base_dir).as_posix()
+                rules.append({
+                    "mode": "Официальный модуль ПО ПД",
+                    "format": fmt,
+                    "section": section,
+                    "severity": "по протоколу ПО ПД",
+                    "code": stem,
+                    "rule": f"XQuery/ФЛК модуль {file.name}",
+                    "description": "Выполняется оригинальным проверочным модулем из комплекта ПО ПД. Результат берется из XML-протокола модуля.",
+                    "source": rel,
+                })
+    schemy_root = base_dir / "official_checker" / "data" / "basex-ucp" / "src" / "AF" / "Schemy"
+    if schemy_root.exists():
+        seen = set()
+        for file in sorted(schemy_root.rglob("*.xsd")):
             rel = file.relative_to(base_dir).as_posix()
+            key = rel.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            fmt = _official_section_from_text(file.stem, default="XSD")
+            ver = version_from_text(file.stem)
+            if ver and fmt != "XSD":
+                fmt = f"{fmt} / {ver}"
             rules.append({
                 "mode": "Официальный модуль ПО ПД",
                 "format": fmt,
-                "section": section,
-                "severity": "по протоколу ПО ПД",
-                "code": stem,
-                "rule": f"XQuery/ФЛК модуль {file.name}",
-                "description": "Выполняется оригинальным проверочным модулем из комплекта ПО ПД. Результат берется из XML-протокола модуля.",
+                "section": "XSD-схемы",
+                "severity": "error",
+                "code": file.stem,
+                "rule": f"Проверка структуры XML по схеме {file.name}",
+                "description": "Контроль обязательных элементов, типов данных, допустимой структуры и справочных ограничений, заданных XSD.",
                 "source": rel,
             })
-    xsd_root = base_dir / "official_checker" / "data" / "basex-ucp" / "src" / "AF" / "Schemy" / "VS" / "Vchodyaschie"
-    for file in sorted(xsd_root.glob("EFS-1_*.xsd")) + sorted(xsd_root.glob("TipyEFS_*.xsd")):
-        rel = file.relative_to(base_dir).as_posix()
-        fmt = file.stem.split("_", 1)[-1]
-        rules.append({
-            "mode": "Официальный модуль ПО ПД",
-            "format": fmt,
-            "section": "XSD-схема",
-            "severity": "error",
-            "code": file.stem,
-            "rule": f"Проверка структуры XML по схеме {file.name}",
-            "description": "Контроль обязательных элементов, типов данных, допустимой структуры и справочных ограничений, заданных XSD.",
-            "source": rel,
-        })
     return rules
 
 
@@ -1119,5 +1118,5 @@ def get_validation_rules(base_dir: str = "") -> Dict[str, Any]:
         "sections": sections,
         "modes": modes,
         "rules": all_rules,
-        "note": "Официальные проверки берутся из XSD/XQuery official_checker. Адаптированные проверки берутся из efs1_validator.py; если источник недоступен, используется встроенный снимок правил.",
+        "note": "Официальные проверки всех доступных форм берутся из XSD/XQuery official_checker. Адаптированные проверки Report Helper используются для ЕФС-1 2026/fallback.",
     }

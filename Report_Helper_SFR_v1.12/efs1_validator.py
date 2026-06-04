@@ -11,6 +11,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from xml.etree import ElementTree as ET
+from official_formats import OFFICIAL_FORMATS_BY_NAMESPACE, format_name as _official_format_name, section_from_text as _official_section_from_text
 
 EXPECTED_ROOT_NS = "http://пф.рф/ЕФС-1/2026-01-01"
 EXPECTED_EFS_NS = "http://пф.рф/ВС/ЕФС/2026-01-01"
@@ -19,6 +20,7 @@ SUPPORTED_ROOT_NS = {
     "http://пф.рф/ЕФС-1/2024-01-01": "старый формат ЕФС-1 / 2024-01-01",
     "http://пф.рф/ЕФС-1/2026-01-01": "новый формат ЕФС-1 / 2026-01-01",
 }
+SUPPORTED_ROOT_NS.update(OFFICIAL_FORMATS_BY_NAMESPACE)
 
 GPH_CODES = {"ДГПХ", "ДАВТ", "ДОИП", "ИЗЛД", "ЛДПИ", "ДГПХФЛНС", "ДАВТФЛНС"}
 ZL_STATUSES = {"ГРФ", "ПЖИГ", "ВЖИГ", "ВПЖИ", "ВКС", "БЕЗР", "МДИГ"}
@@ -1311,12 +1313,12 @@ if __name__ == "__main__":
             f.write(result_to_csv(res))
 
 # ---------------------------------------------------------------------------
-# v5: official POPD bridge for 2022/2024 formats
+# v6: universal official POPD bridge for all bundled formats
 # ---------------------------------------------------------------------------
 # Для форматов, которые есть в приложенном архиве ПО ПД, программа не пытается
 # заново имитировать XQuery. Она запускает оригинальный проверочный модуль из
 # папки official_checker и парсит его УПП-протокол. Это дает совпадение с теми
-# ФЛК/XSD, которые есть в архиве. Для 2026, где официальных XSD/XQuery в архиве
+# ФЛК/XSD, которые есть в архиве. Для ЕФС-1 2026, где официальных XSD/XQuery в архиве
 # нет, используется адаптированный Python-валидатор выше.
 
 import os as _os
@@ -1326,7 +1328,8 @@ import subprocess as _subprocess
 import tempfile as _tempfile
 from pathlib import Path as _Path
 
-_OLD_OFFICIAL_FORMATS = {
+_EFS_2026_FORMAT = "http://пф.рф/ЕФС-1/2026-01-01"
+_EFS_OFFICIAL_FORMATS = {
     "http://пф.рф/ЕФС-1/2022-09-22",
     "http://пф.рф/ЕФС-1/2024-01-01",
 }
@@ -1337,6 +1340,8 @@ def _quick_xml_info(xml_text: str, filename: str = "") -> Dict[str, Any]:
         "fileName": filename,
         "format": None,
         "formatName": None,
+        "documentType": None,
+        "rootElement": None,
         "sections": [],
         "insuredPersons": 0,
         "events": 0,
@@ -1351,14 +1356,27 @@ def _quick_xml_info(xml_text: str, filename: str = "") -> Dict[str, Any]:
     ns = ""
     if root.tag.startswith("{"):
         ns = root.tag[1:].split("}", 1)[0]
+    root_local = _local_static(root.tag)
     meta["format"] = ns
-    meta["formatName"] = SUPPORTED_ROOT_NS.get(ns, ns or "без namespace")
+    meta["rootElement"] = root_local
+    meta["formatName"] = _official_format_name(ns, root_local)
+    meta["documentType"] = str(meta["formatName"] or "").split(" / ", 1)[0]
     zls = [e for e in root.iter() if _local_static(e.tag) == "ЗЛ"]
     meta["insuredPersons"] = len(zls)
     sections = []
-    for name, label in [("СЗВ-ТД", "1.1 СЗВ-ТД"), ("СЗВ-СТАЖ", "1.2 СЗВ-СТАЖ"), ("СЗПГос", "1.3 СЗПГос")]:
-        if any(_local_static(e.tag) == name for e in root.iter()):
-            sections.append(label)
+    seen = set()
+    for text in [root_local, str(meta["formatName"] or "")]:
+        section = _official_section_from_text(text, default="")
+        if section and section not in seen:
+            sections.append(section); seen.add(section)
+    for e in root.iter():
+        section = _official_section_from_text(_local_static(e.tag), default="")
+        if section and section not in seen:
+            sections.append(section); seen.add(section)
+    # Preserve familiar EFS-1 subsection labels.
+    for name, label in [("СЗВ-ТД", "ЕФС-1 / 1.1 СЗВ-ТД"), ("СЗВ-СТАЖ", "ЕФС-1 / 1.2 СЗВ-СТАЖ"), ("СЗПГос", "ЕФС-1 / 1.3 СЗПГос")]:
+        if any(_local_static(e.tag) == name for e in root.iter()) and label not in seen:
+            sections.append(label); seen.add(label)
     meta["sections"] = sections
     meta["events"] = sum(1 for e in root.iter() if _local_static(e.tag) == "Мероприятие")
     meta["stazhPeriods"] = sum(1 for e in root.iter() if _local_static(e.tag) == "СтажевыйПериод")
@@ -1424,7 +1442,7 @@ def _run_official_checker(xml_text: str, filename: str) -> Optional[Dict[str, An
     if not _official_available():
         return None
     checker = _official_checker_dir()
-    work = _Path(_tempfile.mkdtemp(prefix="efs1_official_"))
+    work = _Path(_tempfile.mkdtemp(prefix="rh_official_popd_"))
     out_dir = work / "protocol"
     out_dir.mkdir(parents=True, exist_ok=True)
     safe_name = filename or "uploaded.xml"
@@ -1462,7 +1480,7 @@ def _run_official_checker(xml_text: str, filename: str) -> Optional[Dict[str, An
             return _fallback_with_official_error(xml_text, filename, f"Оригинальный проверочный модуль не сформировал XML-протокол. {msg}")
         result = _parse_official_protocol(protocols[0], xml_text, filename)
         result.setdefault("metadata", {})["officialProtocolXml"] = protocols[0].name
-        result.setdefault("metadata", {})["checkerMode"] = "official_popd_2022_2024"
+        result.setdefault("metadata", {})["checkerMode"] = "official_popd_all_forms"
         if proc.returncode not in (0, 1, 2, 3):
             result.setdefault("issues", []).append({
                 "severity": "info",
@@ -1488,7 +1506,51 @@ def _run_official_checker(xml_text: str, filename: str) -> Optional[Dict[str, An
             pass
 
 
+def _is_efs_document(xml_text: str) -> bool:
+    try:
+        root = ET.fromstring(xml_text.encode("utf-8"))
+    except Exception:
+        return True  # let the regular validator produce XML parse errors
+    ns = ""
+    if root.tag.startswith("{"):
+        ns = root.tag[1:].split("}", 1)[0]
+    root_local = _local_static(root.tag)
+    return "ЕФС-1" in (ns + " " + root_local)
+
+
+def _generic_official_failure_result(xml_text: str, filename: str, msg: str) -> Dict[str, Any]:
+    meta = _quick_xml_info(xml_text, filename)
+    meta["checkerMode"] = "official_failed_no_custom_fallback"
+    issue = {
+        "severity": "error",
+        "code": "OFFICIAL-001",
+        "section": "Служебное",
+        "rule": "Оригинальный модуль ПО ПД",
+        "message": msg,
+        "human_message": "Не удалось выполнить встроенный оригинальный модуль ПО ПД для этого типа документа. Проверка не завершена; проверьте наличие official_checker и корректность XML.",
+        "path": "",
+        "obj": "",
+        "value": "",
+        "expected": "",
+        "source": "official_checker",
+    }
+    return {
+        "summary": {
+            "verdict": "Не принят",
+            "errors": 1,
+            "warnings": 0,
+            "info": 0,
+            "total": 1,
+            "checkedAt": datetime.now().isoformat(timespec="seconds"),
+        },
+        "metadata": meta,
+        "issues": [issue],
+    }
+
+
 def _fallback_with_official_error(xml_text: str, filename: str, msg: str) -> Dict[str, Any]:
+    if not _is_efs_document(xml_text):
+        return _generic_official_failure_result(xml_text, filename, msg)
     res = Validator(xml_text, filename).validate()
     res.setdefault("metadata", {})["checkerMode"] = "custom_fallback_after_official_error"
     res.setdefault("issues", []).insert(0, {
@@ -1523,7 +1585,7 @@ def _parse_official_protocol(protocol_path: _Path, xml_text: str, filename: str)
     tree = ET.parse(str(protocol_path))
     root = tree.getroot()
     meta = _quick_xml_info(xml_text, filename)
-    meta["checkerMode"] = "official_popd_2022_2024"
+    meta["checkerMode"] = "official_popd_all_forms"
     module = ""
     for e in root.iter():
         if _local_static(e.tag) == "ПроверочныйМодуль":
@@ -1542,7 +1604,7 @@ def _parse_official_protocol(protocol_path: _Path, xml_text: str, filename: str)
             code = check.attrib.get("ID", "") or "ПОПД"
             desc = _child_text_any(check, "ОписаниеПроверки")
             result_code = _child_text_any(check, "КодРезультата")
-            severity = "error" if result_code == "30" else "warning" if result_code == "20" else "info"
+            severity = "error" if result_code in {"30", "40", "50"} else "warning" if result_code == "20" else "info"
             err_nodes = []
             for x in check.iter():
                 if _local_static(x.tag) == "Ошибка":
@@ -1639,14 +1701,12 @@ def _person_from_obj_value(obj: str) -> str:
 
 
 def _section_from_block(block: str, code: str) -> str:
-    text = (block + " " + code).lower()
-    if "сзв-тд" in text:
-        return "1.1 СЗВ-ТД"
-    if "сзв-стаж" in text or "стаж" in text:
-        return "1.2 СЗВ-СТАЖ"
-    if "сзпгос" in text:
-        return "1.3 СЗПГос"
-    if "зл" in text or "застрах" in text:
+    text = (block + " " + code)
+    section = _official_section_from_text(text, default="")
+    if section:
+        return section
+    low = text.lower()
+    if "зл" in low or "застрах" in low:
         return "Застрахованные лица"
     return "Общие"
 
@@ -1684,32 +1744,41 @@ def _official_human_message(code: str, desc: str, count: int, people: List[str],
     return f"Нарушено правило {code}. {n}{sample}"
 
 
-# Переопределяем публичную функцию validate_xml: для 2022/2024 сначала точный
-# оригинальный модуль ПО ПД, для 2026 — адаптированный валидатор.
+# Переопределяем публичную функцию validate_xml: для всех форм, которые знает
+# bundled ПО ПД, сначала запускается официальный модуль. Для ЕФС-1 2026
+# остается адаптированный Python-валидатор.
 def validate_xml(xml_text: str, filename: str = "") -> Dict[str, Any]:  # type: ignore[override]
     ns = _detect_root_ns(xml_text)
-    if ns in _OLD_OFFICIAL_FORMATS:
+    # ЕФС-1 2026 пока отсутствует в bundled ПО ПД, поэтому оставляем наш
+    # адаптированный валидатор. Все остальные XML сначала отправляем в
+    # официальный модуль, который сам выбирает нужные XSD/XQuery.
+    if ns != _EFS_2026_FORMAT and _official_available():
         official = _run_official_checker(xml_text, filename)
         if official is not None:
             # RH_PATCH_CUSTOM_OVERLAY_START
-            try:
-                custom = Validator(xml_text, filename).validate()
-                extra = [i for i in custom.get("issues", []) if i.get("code") in {"SG-024", "SG-025"}]
-                if extra:
-                    official.setdefault("issues", []).extend(extra)
-                    errors = sum(1 for i in official["issues"] if i.get("severity") == "error")
-                    warnings = sum(1 for i in official["issues"] if i.get("severity") == "warning")
-                    info = sum(1 for i in official["issues"] if i.get("severity") == "info")
-                    official.setdefault("summary", {})["errors"] = errors
-                    official.setdefault("summary", {})["warnings"] = warnings
-                    official.setdefault("summary", {})["info"] = info
-                    official.setdefault("summary", {})["total"] = len(official["issues"])
-                    official.setdefault("summary", {})["verdict"] = "Принят" if errors == 0 else "Не принят"
-                    official.setdefault("metadata", {})["customOverlay"] = "SG-024/SG-025"
-            except Exception as exc:
-                official.setdefault("metadata", {})["customOverlayError"] = str(exc)
+            # Дополнительные RH-правила по ЕФС-1 1.3 накладываем только на ЕФС-1,
+            # чтобы не портить протоколы СЗВ-КОРР/СЗВ-М/АДВ и других форм.
+            if ns in _EFS_OFFICIAL_FORMATS:
+                try:
+                    custom = Validator(xml_text, filename).validate()
+                    extra = [i for i in custom.get("issues", []) if i.get("code") in {"SG-024", "SG-025"}]
+                    if extra:
+                        official.setdefault("issues", []).extend(extra)
+                        errors = sum(1 for i in official["issues"] if i.get("severity") == "error")
+                        warnings = sum(1 for i in official["issues"] if i.get("severity") == "warning")
+                        info = sum(1 for i in official["issues"] if i.get("severity") == "info")
+                        official.setdefault("summary", {})["errors"] = errors
+                        official.setdefault("summary", {})["warnings"] = warnings
+                        official.setdefault("summary", {})["info"] = info
+                        official.setdefault("summary", {})["total"] = len(official["issues"])
+                        official.setdefault("summary", {})["verdict"] = "Принят" if errors == 0 else "Не принят"
+                        official.setdefault("metadata", {})["customOverlay"] = "SG-024/SG-025"
+                except Exception as exc:
+                    official.setdefault("metadata", {})["customOverlayError"] = str(exc)
             # RH_PATCH_CUSTOM_OVERLAY_END
             return official
+    if ns and ns != _EFS_2026_FORMAT and not _is_efs_document(xml_text):
+        return _generic_official_failure_result(xml_text, filename, "Встроенный официальный модуль ПО ПД недоступен; для данного типа документа нет резервного Python-валидатора.")
     res = Validator(xml_text, filename).validate()
-    res.setdefault("metadata", {})["checkerMode"] = "custom_2026_or_no_official"
+    res.setdefault("metadata", {})["checkerMode"] = "custom_efs1_2026_or_no_official"
     return res
